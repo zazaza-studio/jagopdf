@@ -3,266 +3,440 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JagoPDF — Kompres & Konversi PDF Gratis</title>
+    <title>JagoPDF — Studio Dokumen PDF</title>
     <style>
         :root {
             --primary: #e11d48;
+            --primary-soft: #fff1f2;
             --primary-hover: #be123c;
-            --bg-main: #f8fafc;
-            --bg-card: #ffffff;
-            --text-dark: #0f172a;
+            --bg-app: #f1f5f9;
+            --bg-panel: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-main: #0f172a;
             --text-muted: #64748b;
-            --border-color: #e2e8f0;
-            --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+            --border: #e2e8f0;
+            --radius: 12px;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
 
         body {
-            background-color: var(--bg-main);
-            color: var(--text-dark);
-            line-height: 1.6;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
         }
 
-        /* Navbar */
-        header {
-            background: var(--bg-card);
-            border-bottom: 1px solid var(--border-color);
-            padding: 1rem 2rem;
+        /* Top Header Bar */
+        .topbar {
+            height: 58px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
+            padding: 0 1.5rem;
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 10;
+            flex-shrink: 0;
         }
 
-        .logo {
-            font-size: 1.4rem;
-            font-weight: 800;
-            color: var(--text-dark);
-            text-decoration: none;
+        .brand {
             display: flex;
             align-items: center;
-            gap: 8px;
-        }
-
-        .logo span {
-            color: var(--primary);
-        }
-
-        nav a {
-            text-decoration: none;
-            color: var(--text-muted);
-            font-weight: 500;
-            margin-left: 1.5rem;
-            font-size: 0.95rem;
-            transition: color 0.2s;
-        }
-
-        nav a:hover {
-            color: var(--primary);
-        }
-
-        /* Hero & Tool Grid */
-        .container {
-            max-width: 1080px;
-            margin: 0 auto;
-            padding: 3rem 1.5rem;
-        }
-
-        .hero {
-            text-align: center;
-            max-width: 680px;
-            margin: 0 auto 3rem;
-        }
-
-        .hero h1 {
-            font-size: 2.3rem;
+            gap: 10px;
             font-weight: 800;
-            margin-bottom: 0.75rem;
-            letter-spacing: -0.02em;
+            font-size: 1.25rem;
+            color: var(--text-main);
+            text-decoration: none;
         }
 
-        .hero p {
-            color: var(--text-muted);
-            font-size: 1.1rem;
+        .brand-badge {
+            background: var(--primary);
+            color: #fff;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
         }
 
-        /* Grid Menu Alat PDF */
-        .tools-grid {
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            color: #059669;
+            background: #ecfdf5;
+            padding: 5px 12px;
+            border-radius: 99px;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background: #10b981;
+            border-radius: 50%;
+        }
+
+        /* Main Desktop Layout */
+        .app-shell {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 1.25rem;
-            margin-bottom: 3rem;
+            grid-template-columns: 260px 1fr 290px;
+            flex: 1;
+            overflow: hidden;
         }
 
-        .tool-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 1.5rem;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        /* Left Sidebar */
+        .sidebar {
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border);
+            padding: 1.25rem 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            overflow-y: auto;
         }
 
-        .tool-card:hover, .tool-card.active {
-            transform: translateY(-3px);
-            box-shadow: var(--shadow);
-            border-color: var(--primary);
+        .sidebar-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            font-weight: 700;
+            padding: 0 0.75rem 0.5rem;
         }
 
-        .tool-icon {
-            width: 44px;
-            height: 44px;
-            background: #ffe4e6;
-            color: var(--primary);
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.75rem 0.85rem;
             border-radius: 10px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-main);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.15s ease;
+            width: 100%;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-subtle);
+        }
+
+        .nav-item.active {
+            background: var(--primary-soft);
+            border-color: #fecdd3;
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--bg-subtle);
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 700;
-            font-size: 1.2rem;
-            margin-bottom: 1rem;
-        }
-
-        .tool-card h3 {
-            font-size: 1.1rem;
-            margin-bottom: 0.4rem;
-        }
-
-        .tool-card p {
             font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .nav-item.active .nav-icon {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .nav-text strong {
+            display: block;
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        .nav-text span {
+            display: block;
+            font-size: 0.76rem;
             color: var(--text-muted);
         }
 
-        /* Dropzone Area */
+        /* Center Workspace */
         .workspace {
-            background: var(--bg-card);
+            padding: 2rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .work-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 2.5rem;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border-color);
-            text-align: center;
+            width: 100%;
+            max-width: 680px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+        }
+
+        .work-header {
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+
+        .work-header h1 {
+            font-size: 1.45rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .work-header p {
+            font-size: 0.92rem;
+            color: var(--text-muted);
         }
 
         .dropzone {
             border: 2px dashed #cbd5e1;
-            border-radius: 12px;
-            padding: 3rem 1.5rem;
-            background: #f8fafc;
+            border-radius: var(--radius);
+            background: var(--bg-subtle);
+            padding: 3.5rem 2rem;
+            text-align: center;
             cursor: pointer;
-            transition: border-color 0.2s, background 0.2s;
+            transition: all 0.2s ease;
         }
 
         .dropzone:hover, .dropzone.dragover {
             border-color: var(--primary);
-            background: #fff1f2;
+            background: var(--primary-soft);
         }
 
-        .btn-primary {
+        .drop-icon {
+            width: 52px;
+            height: 52px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .btn-action {
             background: var(--primary);
-            color: white;
+            color: #fff;
             border: none;
-            padding: 0.85rem 2rem;
-            font-size: 1rem;
+            padding: 0.75rem 1.75rem;
+            border-radius: 9px;
+            font-size: 0.95rem;
             font-weight: 600;
-            border-radius: 10px;
             cursor: pointer;
-            margin-top: 1rem;
+            margin-top: 1.25rem;
             transition: background 0.2s;
         }
 
-        .btn-primary:hover {
+        .btn-action:hover {
             background: var(--primary-hover);
         }
 
-        #file-info {
-            margin-top: 1.25rem;
-            font-weight: 600;
-            color: var(--text-dark);
+        /* Right Inspector Panel */
+        .inspector {
+            background: var(--bg-panel);
+            border-left: 1px solid var(--border);
+            padding: 1.5rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            overflow-y: auto;
         }
 
-        footer {
-            text-align: center;
-            padding: 2rem;
+        .info-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .info-box h4 {
+            font-size: 0.85rem;
+            margin-bottom: 0.4rem;
+            color: var(--text-main);
+        }
+
+        .info-box p {
+            font-size: 0.82rem;
             color: var(--text-muted);
-            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .file-badge {
+            display: none;
+            background: var(--primary-soft);
+            border: 1px solid #fecdd3;
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .file-badge.show {
+            display: block;
+        }
+
+        /* Responsive Mobile & Tablet */
+        @media (max-width: 1024px) {
+            .app-shell {
+                grid-template-columns: 230px 1fr;
+            }
+            .inspector {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                height: auto;
+                overflow: auto;
+            }
+            .app-shell {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                flex-direction: row;
+                overflow-x: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+                padding: 0.75rem;
+            }
+            .sidebar-label {
+                display: none;
+            }
+            .nav-item {
+                min-width: 170px;
+                padding: 0.6rem;
+            }
+            .workspace {
+                padding: 1.25rem;
+            }
         }
     </style>
 </head>
 <body>
 
-    <header>
-        <a href="#" class="logo">Jago<span>PDF</span></a>
-        <nav>
-            <a href="#tools">Semua Alat</a>
-            <a href="#privasi">100% Privat</a>
-        </nav>
+    <header class="topbar">
+        <a href="#" class="brand">
+            Jago<span style="color: var(--primary);">PDF</span>
+            <span class="brand-badge">STUDIO</span>
+        </a>
+        <div class="status-pill">
+            <span class="status-dot"></span>
+            Diproses Lokal di Browser
+        </div>
     </header>
 
-    <main class="container">
-        <section class="hero">
-            <h1>Semua Kebutuhan PDF dalam Satu Tempat</h1>
-            <p>Konversi PDF ke Word, gabung, pisah, dan kompres PDF secara gratis, cepat, dan aman langsung di browser.</p>
-        </section>
+    <div class="app-shell">
+        <!-- Sidebar Kiri -->
+        <aside class="sidebar">
+            <div class="sidebar-label">Alat Dokumen PDF</div>
 
-        <section id="tools" class="tools-grid">
-            <div class="tool-card active" onclick="selectTool('PDF ke Word (.docx)', this)">
-                <div class="tool-icon">W</div>
-                <h3>PDF ke Word</h3>
-                <p>Ubah dokumen PDF menjadi file Word (.docx) yang rapi dan mudah diedit.</p>
-            </div>
-            <div class="tool-card" onclick="selectTool('Gabung PDF (Merge)', this)">
-                <div class="tool-icon">+</div>
-                <h3>Gabung PDF</h3>
-                <p>Satukan beberapa file PDF menjadi satu dokumen berurutan.</p>
-            </div>
-            <div class="tool-card" onclick="selectTool('Pisah PDF (Split)', this)">
-                <div class="tool-icon">/</div>
-                <h3>Pisah PDF</h3>
-                <p>Ambil halaman tertentu atau pisahkan halaman PDF menjadi file baru.</p>
-            </div>
-            <div class="tool-card" onclick="selectTool('Kompres PDF', this)">
-                <div class="tool-icon">↓</div>
-                <h3>Kompres PDF</h3>
-                <p>Perkecil ukuran file PDF agar ringan dikirim tanpa merusak teks.</p>
-            </div>
-        </section>
+            <button class="nav-item active" onclick="switchTool('PDF ke Word', 'Konversi dokumen PDF menjadi file .docx yang rapi dan bisa diedit.', false, this)">
+                <div class="nav-icon">W</div>
+                <div class="nav-text">
+                    <strong>PDF ke Word</strong>
+                    <span>Format .docx</span>
+                </div>
+            </button>
 
-        <section class="workspace">
-            <h2 id="active-tool-title" style="margin-bottom: 1rem;">Alat Aktif: PDF ke Word (.docx)</h2>
-            <div class="dropzone" id="dropzone" onclick="document.getElementById('pdf-input').click()">
-                <p style="font-size: 1.1rem; font-weight: 600;">Tarik & letakkan file PDF di sini</p>
-                <p style="color: var(--text-muted); font-size: 0.9rem;">atau klik tombol di bawah untuk memilih dari perangkat</p>
-                <button type="button" class="btn-primary">Pilih File PDF</button>
-                <input type="file" id="pdf-input" accept="application/pdf" style="display: none;">
-            </div>
-            <div id="file-info"></div>
-        </section>
-    </main>
+            <button class="nav-item" onclick="switchTool('Gabung PDF', 'Satukan beberapa file PDF sekaligus menjadi satu dokumen utuh.', true, this)">
+                <div class="nav-icon">+</div>
+                <div class="nav-text">
+                    <strong>Gabung PDF</strong>
+                    <span>Multi-file merge</span>
+                </div>
+            </button>
 
-    <footer>
-        &copy; 2026 JagoPDF — Dibangun dengan HTML & CSS Murni.
-    </footer>
+            <button class="nav-item" onclick="switchTool('Pisah PDF', 'Ekstrak halaman tertentu atau pisahkan setiap halaman PDF.', false, this)">
+                <div class="nav-icon">/</div>
+                <div class="nav-text">
+                    <strong>Pisah PDF</strong>
+                    <span>Split halaman</span>
+                </div>
+            </button>
+
+            <button class="nav-item" onclick="switchTool('Kompres PDF', 'Perkecil ukuran file PDF agar ringan tanpa mengurangi ketajaman teks.', false, this)">
+                <div class="nav-icon">↓</div>
+                <div class="nav-text">
+                    <strong>Kompres PDF</strong>
+                    <span>Optimasi ukuran</span>
+                </div>
+            </button>
+        </aside>
+
+        <!-- Area Kerja Utama -->
+        <main class="workspace">
+            <div class="work-card">
+                <div class="work-header">
+                    <h1 id="tool-title">PDF ke Word</h1>
+                    <p id="tool-desc">Konversi dokumen PDF menjadi file .docx yang rapi dan bisa diedit.</p>
+                </div>
+
+                <div class="dropzone" id="dropzone" onclick="document.getElementById('file-input').click()">
+                    <div class="drop-icon">↑</div>
+                    <p style="font-weight: 600; font-size: 1.05rem;">Tarik & jatuhkan file PDF di area ini</p>
+                    <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 4px;">Mendukung drag-and-drop langsung dari folder laptop</p>
+                    <button type="button" class="btn-action">Pilih File PDF</button>
+                    <input type="file" id="file-input" accept="application/pdf" style="display: none;">
+                </div>
+            </div>
+        </main>
+
+        <!-- Panel Detail Kanan -->
+        <aside class="inspector">
+            <div class="sidebar-label" style="padding: 0;">Detail & Status</div>
+
+            <div class="file-badge" id="file-status-box">
+                <h4 style="color: var(--primary); margin-bottom: 6px;">File Terpilih</h4>
+                <p id="file-status-text" style="color: var(--text-main); font-weight: 600;"></p>
+            </div>
+
+            <div class="info-box">
+                <h4>Privasi Terjamin</h4>
+                <p>Dokumen PDF tidak pernah diunggah ke server mana pun. Semua proses berjalan 100% di memori perangkat Anda.</p>
+            </div>
+
+            <div class="info-box">
+                <h4>Tips Penggunaan</h4>
+                <p>Gunakan fitur <strong>Gabung PDF</strong> untuk memilih lebih dari satu file sekaligus dari komputer Anda.</p>
+            </div>
+        </aside>
+    </div>
 
     <script>
-        let currentTool = 'PDF ke Word (.docx)';
         const dropzone = document.getElementById('dropzone');
-        const fileInput = document.getElementById('pdf-input');
-        const fileInfo = document.getElementById('file-info');
+        const fileInput = document.getElementById('file-input');
+        const statusBox = document.getElementById('file-status-box');
+        const statusText = document.getElementById('file-status-text');
 
-        function selectTool(toolName, element) {
-            currentTool = toolName;
-            document.getElementById('active-tool-title').innerText = 'Alat Aktif: ' + toolName;
-            document.querySelectorAll('.tool-card').forEach(card => card.classList.remove('active'));
-            element.classList.add('active');
-            fileInfo.innerText = '';
+        function switchTool(title, desc, allowMultiple, btn) {
+            document.getElementById('tool-title').innerText = title;
+            document.getElementById('tool-desc').innerText = desc;
+            fileInput.multiple = allowMultiple;
+            fileInput.value = '';
+            statusBox.classList.remove('show');
+
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            btn.classList.add('active');
         }
 
         dropzone.addEventListener('dragover', (e) => {
@@ -278,23 +452,20 @@
             e.preventDefault();
             dropzone.classList.remove('dragover');
             if (e.dataTransfer.files.length) {
-                handleFile(e.dataTransfer.files[0]);
+                showSelectedFiles(e.dataTransfer.files);
             }
         });
 
         fileInput.addEventListener('change', (e) => {
             if (e.target.files.length) {
-                handleFile(e.target.files[0]);
+                showSelectedFiles(e.target.files);
             }
         });
 
-        function handleFile(file) {
-            if (file.type !== 'application/pdf') {
-                alert('Harap pilih file berformat PDF!');
-                return;
-            }
-            const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
-            fileInfo.innerHTML = `File siap diproses (${currentTool}): <span style="color: var(--primary);">${file.name}</span> (${sizeMB} MB)`;
+        function showSelectedFiles(files) {
+            const names = Array.from(files).map(f => `${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)`);
+            statusText.innerHTML = names.join('<br>');
+            statusBox.classList.add('show');
         }
     </script>
 </body>
