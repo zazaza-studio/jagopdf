@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JagoPDF — Kompres & Konversi PDF Gratis</title>
+    <style>
+        :root {
+            --primary: #e11d48;
+            --primary-hover: #be123c;
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* Navbar */
+        header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-left: 1.5rem;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        /* Hero & Tool Grid */
+        .container {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+        }
+
+        .hero {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto 3rem;
+        }
+
+        .hero h1 {
+            font-size: 2.3rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.02em;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* Grid Menu Alat PDF */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 3rem;
+        }
+
+        .tool-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        }
+
+        .tool-card:hover, .tool-card.active {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+            border-color: var(--primary);
+        }
+
+        .tool-icon {
+            width: 44px;
+            height: 44px;
+            background: #ffe4e6;
+            color: var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .tool-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .tool-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Dropzone Area */
+        .workspace {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .dropzone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 3rem 1.5rem;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .dropzone:hover, .dropzone.dragover {
+            border-color: var(--primary);
+            background: #fff1f2;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.85rem 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        #file-info {
+            margin-top: 1.25rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="#" class="logo">Jago<span>PDF</span></a>
+        <nav>
+            <a href="#tools">Semua Alat</a>
+            <a href="#privasi">100% Privat</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h1>Semua Kebutuhan PDF dalam Satu Tempat</h1>
+            <p>Konversi PDF ke Word, gabung, pisah, dan kompres PDF secara gratis, cepat, dan aman langsung di browser.</p>
+        </section>
+
+        <section id="tools" class="tools-grid">
+            <div class="tool-card active" onclick="selectTool('PDF ke Word (.docx)', this)">
+                <div class="tool-icon">W</div>
+                <h3>PDF ke Word</h3>
+                <p>Ubah dokumen PDF menjadi file Word (.docx) yang rapi dan mudah diedit.</p>
+            </div>
+            <div class="tool-card" onclick="selectTool('Gabung PDF (Merge)', this)">
+                <div class="tool-icon">+</div>
+                <h3>Gabung PDF</h3>
+                <p>Satukan beberapa file PDF menjadi satu dokumen berurutan.</p>
+            </div>
+            <div class="tool-card" onclick="selectTool('Pisah PDF (Split)', this)">
+                <div class="tool-icon">/</div>
+                <h3>Pisah PDF</h3>
+                <p>Ambil halaman tertentu atau pisahkan halaman PDF menjadi file baru.</p>
+            </div>
+            <div class="tool-card" onclick="selectTool('Kompres PDF', this)">
+                <div class="tool-icon">↓</div>
+                <h3>Kompres PDF</h3>
+                <p>Perkecil ukuran file PDF agar ringan dikirim tanpa merusak teks.</p>
+            </div>
+        </section>
+
+        <section class="workspace">
+            <h2 id="active-tool-title" style="margin-bottom: 1rem;">Alat Aktif: PDF ke Word (.docx)</h2>
+            <div class="dropzone" id="dropzone" onclick="document.getElementById('pdf-input').click()">
+                <p style="font-size: 1.1rem; font-weight: 600;">Tarik & letakkan file PDF di sini</p>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">atau klik tombol di bawah untuk memilih dari perangkat</p>
+                <button type="button" class="btn-primary">Pilih File PDF</button>
+                <input type="file" id="pdf-input" accept="application/pdf" style="display: none;">
+            </div>
+            <div id="file-info"></div>
+        </section>
+    </main>
+
+    <footer>
+        &copy; 2026 JagoPDF — Dibangun dengan HTML & CSS Murni.
+    </footer>
+
+    <script>
+        let currentTool = 'PDF ke Word (.docx)';
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('pdf-input');
+        const fileInfo = document.getElementById('file-info');
+
+        function selectTool(toolName, element) {
+            currentTool = toolName;
+            document.getElementById('active-tool-title').innerText = 'Alat Aktif: ' + toolName;
+            document.querySelectorAll('.tool-card').forEach(card => card.classList.remove('active'));
+            element.classList.add('active');
+            fileInfo.innerText = '';
+        }
+
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('dragover');
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (file.type !== 'application/pdf') {
+                alert('Harap pilih file berformat PDF!');
+                return;
+            }
+            const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+            fileInfo.innerHTML = `File siap diproses (${currentTool}): <span style="color: var(--primary);">${file.name}</span> (${sizeMB} MB)`;
+        }
+    </script>
+</body>
+</html>
