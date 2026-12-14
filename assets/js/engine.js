@@ -20,7 +20,19 @@ window.JagoEngine = {
     }
   },
 
-  // Render halaman PDF untuk ditampilkan bersih di Halaman Pratinjau
+  fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result || "";
+        const base64 = result.split(",")[1];
+        resolve(base64);
+      };
+      reader.onerror = () => reject(new Error("Gagal membaca file PDF dari perangkat."));
+      reader.readAsDataURL(file);
+    });
+  },
+
   async renderPreviewImages(file) {
     await this.ensurePdfJs();
     const arrayBuffer = await file.arrayBuffer();
@@ -30,21 +42,25 @@ window.JagoEngine = {
 
     for (let p = 1; p <= maxPreview; p++) {
       const page = await pdf.getPage(p);
-      const viewport = page.getViewport({ scale: 1.5 });
+      const viewport = page.getViewport({ scale: 1.4 });
       const canvas = document.createElement("canvas");
       canvas.width = viewport.width;
       canvas.height = viewport.height;
       await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
-      previews.push(canvas.toDataURL("image/jpeg", 0.88));
+      previews.push(canvas.toDataURL("image/jpeg", 0.85));
     }
     return previews;
   },
 
-  // Konversi PDF ke Word (.docx) murni menggunakan CloudConvert API v2 (Sync Jobs Endpoint)
   async convertPdfToWordCloudConvert(file, onProgress, isEN) {
-    if (onProgress) onProgress(20, isEN ? "Initializing conversion job..." : "Menyiapkan mesin konversi...");
+    if (!this.ccToken) {
+      throw new Error(isEN ? "CloudConvert API Token is missing." : "Token API CloudConvert belum terpasang.");
+    }
 
-    // 1. Buat Job: import/upload -> convert (pdf -> docx) -> export/url
+    if (onProgress) onProgress(20, isEN ? "Reading PDF file..." : "Membaca file PDF...");
+    const base64Data = await this.fileToBase64(file);
+
+    if (onProgress) onProgress(40, isEN ? "Sending to CloudConvert..." : "Mengirim ke server konversi...");
     const jobRes = await fetch("https://api.cloudconvert.com/v2/jobs", {
       method: "POST",
       headers: {
@@ -54,7 +70,9 @@ window.JagoEngine = {
       body: JSON.stringify({
         tasks: {
           "import-pdf": {
-            operation: "import/upload"
+            operation: "import/base64",
+            file: base64Data,
+            filename: file.name || "document.pdf"
           },
           "convert-docx": {
             operation: "convert",
@@ -74,63 +92,52 @@ window.JagoEngine = {
 
     const jobJson = await jobRes.json();
     if (!jobRes.ok) {
-      throw new Error(jobJson.message || "Gagal membuat tugas di CloudConvert.");
+      const detail = jobJson.errors ? JSON.stringify(jobJson.errors) : "";
+      throw new Error(`${jobJson.message || "Gagal memulai konversi"} ${detail}`.trim());
     }
 
-    const importTask = jobJson.data.tasks.find((t) => t.name === "import-pdf");
-    const uploadForm = importTask.result.form;
-
-    // 2. Unggah file PDF langsung ke storage upload CloudConvert
-    if (onProgress) onProgress(45, isEN ? "Uploading PDF file..." : "Mengunggah dokumen PDF...");
-    const formData = new FormData();
-    Object.entries(uploadForm.parameters).forEach(([k, v]) => {
-      formData.append(k, v);
-    });
-    formData.append("file", file);
-
-    const uploadRes = await fetch(uploadForm.url, {
-      method: "POST",
-      body: formData
-    });
-
-    if (!uploadRes.ok) {
-      throw new Error("Gagal mengunggah file PDF ke server konversi.");
-    }
-
-    // 3. Polling status tugas langsung via api.cloudconvert.com (100% CORS-friendly dari browser)
-    if (onProgress) onProgress(70, isEN ? "Converting layout & tables to Word..." : "Mengonversi tabel & tata letak ke Word...");
+    const jobId = jobJson.data.id;
     let finishedJob = null;
-    for (let attempt = 0; attempt < 45; attempt++) {
+
+    if (onProgress) onProgress(65, isEN ? "Converting layout & tables..." : "Mengonversi tabel & tata letak...");
+    for (let i = 0; i < 45; i++) {
       await new Promise((r) => setTimeout(r, 1500));
-      const statusRes = await fetch(`https://api.cloudconvert.com/v2/jobs/${jobJson.data.id}`, {
-        headers: { "Authorization": `Bearer ${this.ccToken}` }
+      const checkRes = await fetch(`https://api.cloudconvert.com/v2/jobs/${jobId}`, {
+        headers: {
+          "Authorization": `Bearer ${this.ccToken}`
+        }
       });
-      const statusJson = await statusRes.json();
-      if (!statusRes.ok) {
-        throw new Error(statusJson.message || "Gagal memeriksa status konversi.");
+      const checkJson = await checkRes.json();
+      if (!checkRes.ok) {
+        throw new Error(checkJson.message || "Gagal mengecek status konversi.");
       }
-      if (statusJson.data.status === "finished") {
-        finishedJob = statusJson.data;
+
+      const status = checkJson.data.status;
+      if (status === "finished") {
+        finishedJob = checkJson.data;
         break;
       }
-      if (statusJson.data.status === "error") {
-        const failedTask = (statusJson.data.tasks || []).find((t) => t.status === "error");
-        throw new Error(failedTask?.message || "Konversi PDF ke Word gagal di server.");
+      if (status === "error") {
+        const errTask = (checkJson.data.tasks || []).find((t) => t.status === "error");
+        throw new Error(errTask?.message || "Server gagal mengonversi file PDF ini.");
       }
     }
+
     if (!finishedJob) {
-      throw new Error(isEN ? "Conversion timed out. Please try again." : "Waktu konversi habis. Silakan coba lagi.");
+      throw new Error(isEN ? "Conversion timed out." : "Proses konversi melebihi batas waktu.");
     }
 
     const exportTask = finishedJob.tasks.find((t) => t.name === "export-docx");
-    const fileUrl = exportTask?.result?.files?.[0]?.url;
-    if (!fileUrl) {
-      throw new Error("File hasil konversi tidak ditemukan.");
+    const downloadUrl = exportTask?.result?.files?.[0]?.url;
+    if (!downloadUrl) {
+      throw new Error("URL file hasil .docx tidak ditemukan.");
     }
 
-    // 4. Unduh file .docx murni hasil konversi
-    if (onProgress) onProgress(95, isEN ? "Finalizing .docx file..." : "Menyiapkan file .docx...");
-    const docxRes = await fetch(fileUrl);
-    return await docxRes.blob();
+    if (onProgress) onProgress(95, isEN ? "Downloading Word (.docx)..." : "Mengunduh hasil Word (.docx)...");
+    const fileRes = await fetch(downloadUrl);
+    if (!fileRes.ok) {
+      throw new Error("Gagal mengambil file .docx hasil konversi.");
+    }
+    return await fileRes.blob();
   }
 };

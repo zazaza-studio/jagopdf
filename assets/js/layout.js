@@ -171,3 +171,25 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
   }
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+  if (document.body?.dataset?.type === "home") {
+    const heroEl = document.querySelector(".hero, .hero-card, .hero-banner, main > section:first-of-type, main > div:nth-of-type(2)");
+    if (heroEl && !heroEl.querySelector(".hero-radar")) {
+      const innerHTML = heroEl.innerHTML;
+      heroEl.classList.add("hero-split");
+      heroEl.innerHTML = `
+        <div class="hero-copy">${innerHTML}</div>
+        <div class="hero-radar" aria-hidden="true">
+          <div class="radar-ring-outer">
+            <span class="orbit-badge orbit-pdf">PDF</span>
+            <span class="orbit-badge orbit-doc">DOCX</span>
+            <span class="orbit-badge orbit-jpg">JPG</span>
+          </div>
+          <div class="radar-ring-inner"></div>
+          <div class="radar-core">JAGO</div>
+        </div>
+      `;
+    }
+  }
+});
