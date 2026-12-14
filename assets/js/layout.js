@@ -236,3 +236,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 });
+
+
+window.addEventListener("load", () => {
+  const hdr = document.querySelector("header, .topbar, .navbar");
+  if (hdr) {
+    document.body.style.paddingTop = hdr.offsetHeight + "px";
+  }
+});
