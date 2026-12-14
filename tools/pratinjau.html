@@ -29,7 +29,13 @@
       <span class="preview-badge" id="pv-tool-badge">JagoPDF</span>
       <span style="font-size:0.84rem;font-weight:700;color:var(--text-main);" id="pv-filename">dokumen.docx</span>
     </div>
-    <div id="pv-editor" class="editor-sheet" contenteditable="true" spellcheck="false"></div>
+    
+    <div id="pv-visual-wrap" class="visual-pages-wrap"></div>
+    <div class="extra-note-box">
+      <label for="pv-extra-note">Tambahkan Teks / Catatan di Dokumen Word (Opsional):</label>
+      <textarea id="pv-extra-note" placeholder="Kosongkan jika ingin hasil Word 100% persis seperti tampilan PDF di atas..."></textarea>
+    </div>
+  
     <div class="preview-footer-bar">
       <a href="../index.html" id="pv-back-btn" class="btn-ghost">Ulangi Unggah</a>
       <button type="button" id="pv-to-download-btn" class="btn-action" style="margin-top:0;">Simpan & Lanjut ke Download</button>

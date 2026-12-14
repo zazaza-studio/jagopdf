@@ -24,94 +24,109 @@ window.JagoEngine = {
     }
   },
 
-  // Ekstraksi teks terstruktur per baris & paragraf dari PDF asli
-  async extractPdfToStructuredText(file, onProgress, isEN) {
+  // Render seluruh halaman PDF dengan presisi tinggi (menjaga kop surat, tabel, font, dan tata letak 100% mirip aslinya)
+  async renderPdfPagesHighRes(file, onProgress, isEN) {
     await this.ensurePdfJs();
     const arrayBuffer = await file.arrayBuffer();
     const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
     const totalPages = pdf.numPages;
-    const pageBlocks = [];
+    const pagesData = [];
 
     for (let p = 1; p <= totalPages; p++) {
       if (onProgress) {
-        const pct = Math.round((p / totalPages) * 90);
-        onProgress(pct, isEN ? `Reading page ${p} of ${totalPages}...` : `Membaca halaman ${p} dari ${totalPages}...`);
+        const pct = Math.round((p / totalPages) * 85);
+        onProgress(pct, isEN ? `Rendering page ${p} of ${totalPages}...` : `Merender halaman ${p} dari ${totalPages}...`);
       }
+
       const page = await pdf.getPage(p);
-      const textContent = await page.getTextContent();
+      const viewport = page.getViewport({ scale: 2.0 }); // 2x DPI tajam untuk dokumen cetak
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
 
-      // Kelompokkan item teks berdasarkan koordinat vertikal (Y) agar susunan baris rapi
-      const linesMap = [];
-      textContent.items.forEach((item) => {
-        const str = item.str;
-        if (!str || !str.trim()) return;
-        const y = Math.round(item.transform[5]);
-        const x = item.transform[4];
-        let row = linesMap.find((r) => Math.abs(r.y - y) <= 4);
-        if (!row) {
-          row = { y, items: [] };
-          linesMap.push(row);
-        }
-        const isDup = row.items.some((existing) => existing.str.trim() === str.trim() && Math.abs(existing.x - x) <= 3);
-        if (!isDup) row.items.push({ x, str });
+      await page.render({ canvasContext: ctx, viewport }).promise;
+
+      const dataUrl = canvas.toDataURL("image/png");
+      const res = await fetch(dataUrl);
+      const imgBuffer = await res.arrayBuffer();
+
+      pagesData.push({
+        pageNumber: p,
+        widthPt: viewport.width / 2.0,
+        heightPt: viewport.height / 2.0,
+        dataUrl,
+        imgBuffer
       });
-
-      // Urutkan dari atas ke bawah (Y terbesar ke terkecil) dan kiri ke kanan (X terkecil ke terbesar)
-      linesMap.sort((a, b) => b.y - a.y);
-      const pageLines = linesMap.map((row) => {
-        row.items.sort((a, b) => a.x - b.x);
-        return row.items.map((i) => i.str).join(" ").replace(/\s+/g, " ").trim();
-      });
-
-      if (pageLines.length > 0) {
-        pageBlocks.push(pageLines.join("\n"));
-      }
     }
 
-    if (pageBlocks.length === 0) {
-      return isEN
-        ? "[Notice: This PDF appears to be a scanned image without selectable text. You can type or paste your text here before downloading as .docx.]"
-        : "[Catatan: Dokumen PDF ini tampaknya berupa gambar hasil scan tanpa lapisan teks. Anda dapat mengetik atau menempelkan teks di kotak ini sebelum mengunduhnya sebagai file .docx.]";
-    }
-
-    return pageBlocks.join("\n\n--- Halaman Baru ---\n\n");
+    return pagesData;
   },
 
-  // Bangun file .docx asli dari teks hasil pratinjau/edit
-  async buildDocxBlob(text, title) {
+  // Rakit file .docx asli dengan ukuran halaman & margin presisi 100% seperti PDF aslinya
+  async buildLayoutDocxBlob(pagesData, extraNote, title) {
     await this.ensureDocxJs();
-    const { Document, Packer, Paragraph, TextRun, PageBreak } = window.docx;
+    const { Document, Packer, Paragraph, ImageRun, TextRun, PageBreak } = window.docx;
 
-    const sections = text.split(/\n*--- Halaman Baru ---\n*/g);
+    // Gunakan rasio halaman pertama (konversi point PDF 1/72 inch ke twips 1/1440 inch -> dikali 20)
+    const first = pagesData[0];
+    const pageW = Math.round(first.widthPt * 20);
+    const pageH = Math.round(first.heightPt * 20);
+
+    // Konversi point PDF ke pixel tampilan Word (96 DPI -> 1 pt = 1.3333 px)
+    const imgPxW = Math.round(first.widthPt * 1.3333);
+    const imgPxH = Math.round(first.heightPt * 1.3333);
+
     const children = [];
 
-    sections.forEach((sec, sIdx) => {
-      const lines = sec.split(/\r?\n/);
-      lines.forEach((line) => {
-        const trimmed = line.trim();
-        children.push(
-          new Paragraph({
-            spacing: { after: 120, line: 276 },
-            children: [
-              new TextRun({
-                text: trimmed,
-                font: "Calibri",
-                size: 22 // 11pt standar Word
-              })
-            ]
-          })
-        );
-      });
+    pagesData.forEach((pg, idx) => {
+      children.push(
+        new Paragraph({
+          spacing: { before: 0, after: 0 },
+          children: [
+            new ImageRun({
+              data: pg.imgBuffer,
+              transformation: {
+                width: imgPxW,
+                height: imgPxH
+              }
+            })
+          ]
+        })
+      );
 
-      if (sIdx < sections.length - 1) {
+      if (idx < pagesData.length - 1) {
         children.push(new Paragraph({ children: [new PageBreak()] }));
       }
     });
 
+    // Jika pengguna menambahkan catatan/teks tambahan di halaman pratinjau, tambahkan di halaman akhir
+    if (extraNote && extraNote.trim()) {
+      children.push(new Paragraph({ children: [new PageBreak()] }));
+      extraNote.trim().split(/\r?\n/).forEach((line) => {
+        children.push(
+          new Paragraph({
+            spacing: { after: 120 },
+            children: [new TextRun({ text: line, font: "Calibri", size: 22 })]
+          })
+        );
+      });
+    }
+
     const doc = new Document({
       creator: "JagoPDF Studio",
       title: title || "Dokumen JagoPDF",
-      sections: [{ children }]
+      sections: [
+        {
+          properties: {
+            page: {
+              size: { width: pageW, height: pageH },
+              margin: { top: 0, right: 0, bottom: 0, left: 0 }
+            }
+          },
+          children
+        }
+      ]
     });
 
     return await Packer.toBlob(doc);

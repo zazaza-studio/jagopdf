@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const body = document.body;
   const isEN = body.dataset.lang === "en";
-  const pageRole = body.dataset.role || "tool"; // tool | preview | download
+  const pageRole = body.dataset.role || "tool";
   const toolKey = body.dataset.active || "word";
   const depth = parseInt(body.dataset.depth || "1", 10);
   const root = "../".repeat(depth);
@@ -15,9 +15,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return (bytes / 1024 / 1024).toFixed(2) + " MB";
   }
 
-  // =========================================================
-  // HALAMAN 1: HALAMAN ALAT (UPLOAD + TOMBOL PROSES)
-  // =========================================================
+  // HALAMAN 1: UPLOAD + TOMBOL PROSES
   if (pageRole === "tool") {
     const dropzone = document.getElementById("dropzone");
     const fileInput = document.getElementById("file-input");
@@ -81,7 +79,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("ws-process-btn").addEventListener("click", async () => {
       const btn = document.getElementById("ws-process-btn");
       btn.disabled = true;
-      btn.textContent = isEN ? "Extracting PDF..." : "Membaca Isi PDF...";
+      btn.textContent = isEN ? "Processing..." : "Memproses Dokumen...";
 
       try {
         const primary = selectedFiles[0];
@@ -89,21 +87,17 @@ document.addEventListener("DOMContentLoaded", async () => {
         const extMap = { word: ".docx", merge: "-gabung.pdf", split: "-pisah.pdf", compress: "-kompres.pdf", jpg2pdf: ".pdf", pdf2jpg: ".jpg" };
         const outName = baseName + (extMap[toolKey] || ".pdf");
 
-        let extractedText = "";
+        let pagesData = [];
         let outputBlob = primary;
 
         if (toolKey === "word" && window.JagoEngine) {
-          extractedText = await window.JagoEngine.extractPdfToStructuredText(
+          pagesData = await window.JagoEngine.renderPdfPagesHighRes(
             primary,
             (pct, label) => { btn.textContent = label; },
             isEN
           );
           btn.textContent = isEN ? "Building Word (.docx)..." : "Menyusun File Word (.docx)...";
-          outputBlob = await window.JagoEngine.buildDocxBlob(extractedText, baseName);
-        } else {
-          extractedText = isEN
-            ? `Document ready: ${primary.name}`
-            : `Dokumen siap diproses: ${primary.name}`;
+          outputBlob = await window.JagoEngine.buildLayoutDocxBlob(pagesData, "", baseName);
         }
 
         await window.JagoStore.save({
@@ -113,7 +107,8 @@ document.addEventListener("DOMContentLoaded", async () => {
           files: selectedFiles,
           outputFilename: outName,
           outputBlob,
-          editedText: extractedText,
+          pagesPreview: pagesData.map((p) => p.dataUrl),
+          extraNote: "",
           createdAt: Date.now()
         });
 
@@ -126,9 +121,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  // =========================================================
-  // HALAMAN 2: HALAMAN PRATINJAU & EDIT HASIL
-  // =========================================================
+  // HALAMAN 2: PRATINJAU VISUAL LEMBAR DOKUMEN & CATATAN OPSIONAL
   if (pageRole === "preview") {
     const job = await window.JagoStore.load();
     if (!job) {
@@ -138,10 +131,19 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     document.getElementById("pv-tool-badge").textContent = job.toolTitle;
     document.getElementById("pv-filename").textContent = job.outputFilename;
-    const editorEl = document.getElementById("pv-editor");
-    editorEl.innerText = job.editedText;
-
     document.getElementById("pv-back-btn").href = job.sourceUrl || homePageUrl;
+
+    const visualWrap = document.getElementById("pv-visual-wrap");
+    if (visualWrap && job.pagesPreview && job.pagesPreview.length) {
+      visualWrap.innerHTML = job.pagesPreview.map((src, i) => `
+        <div class="visual-page-sheet">
+          <img src="${src}" alt="Halaman ${i + 1}">
+        </div>
+      `).join("");
+    }
+
+    const noteEl = document.getElementById("pv-extra-note");
+    if (noteEl && job.extraNote) noteEl.value = job.extraNote;
 
     document.getElementById("pv-to-download-btn").addEventListener("click", async () => {
       const btn = document.getElementById("pv-to-download-btn");
@@ -149,11 +151,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       btn.textContent = isEN ? "Saving Word File..." : "Menyimpan File Word...";
 
       try {
-        job.editedText = editorEl.innerText;
-        if (job.toolKey === "word" && window.JagoEngine) {
+        const extraNote = noteEl ? noteEl.value : "";
+        if (job.toolKey === "word" && window.JagoEngine && extraNote.trim() && job.files && job.files[0]) {
           const baseTitle = job.outputFilename.replace(/\.docx$/i, "");
-          job.outputBlob = await window.JagoEngine.buildDocxBlob(job.editedText, baseTitle);
+          const pagesData = await window.JagoEngine.renderPdfPagesHighRes(job.files[0], null, isEN);
+          job.outputBlob = await window.JagoEngine.buildLayoutDocxBlob(pagesData, extraNote, baseTitle);
         }
+        job.extraNote = extraNote;
         await window.JagoStore.save(job);
         window.location.href = downloadPageUrl;
       } catch (err) {
@@ -164,9 +168,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  // =========================================================
-  // HALAMAN 3: HALAMAN DOWNLOAD UNIVERSAL (SEMUA ALAT)
-  // =========================================================
+  // HALAMAN 3: DOWNLOAD UNIVERSAL
   if (pageRole === "download") {
     const job = await window.JagoStore.load();
     if (!job) {
