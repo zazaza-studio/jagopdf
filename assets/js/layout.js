@@ -174,13 +174,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 
+
+
 document.addEventListener("DOMContentLoaded", () => {
   if (document.body?.dataset?.type === "home") {
     const heroEl = document.querySelector(".hero, .hero-card, .hero-banner, main > section:first-of-type, main > div:nth-of-type(2)");
-    if (heroEl && !heroEl.querySelector(".hero-radar-bg")) {
-      heroEl.classList.add("hero-has-radar");
+    if (heroEl && !heroEl.querySelector(".hero-radar")) {
+      const copyWrap = document.createElement("div");
+      copyWrap.className = "hero-copy";
+      while (heroEl.firstChild) {
+        copyWrap.appendChild(heroEl.firstChild);
+      }
+
       const radarDiv = document.createElement("div");
-      radarDiv.className = "hero-radar-bg";
+      radarDiv.className = "hero-radar";
       radarDiv.setAttribute("aria-hidden", "true");
       radarDiv.innerHTML = `
         <div class="radar-ring-outer">
@@ -191,10 +198,13 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="radar-ring-inner"></div>
         <div class="radar-core">JAGO</div>
       `;
+
+      heroEl.classList.add("hero-split");
+      heroEl.appendChild(copyWrap);
       heroEl.appendChild(radarDiv);
     }
 
-    // Aktifkan tombol filter kategori (Semua Alat, Konversi, Kelola PDF, Optimasi)
+    // Pastikan tombol filter kategori tetap aktif 100%
     const filterBtns = Array.from(document.querySelectorAll(".filter-btn, .tab-btn, .hero button, .filter-tabs button"));
     const toolCards = Array.from(document.querySelectorAll(".tool-card, .tools-grid a, .grid a"));
 
