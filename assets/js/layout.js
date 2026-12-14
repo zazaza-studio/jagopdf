@@ -9,7 +9,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const isEN = lang === "en";
   const homeUrl = isEN ? root + "en/index.html" : root + "index.html";
 
-  // Koleksi Ikon SVG Presisi (Stroke 2px, Rounded Cap)
   const icons = {
     word: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13l1.5 5 2.5-4 2.5 4 1.5-5"/></svg>',
     merge: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
@@ -66,7 +65,7 @@ document.addEventListener("DOMContentLoaded", () => {
     headerEl.innerHTML = `
       <a href="${homeUrl}" class="brand">
         <img src="${root}assets/image/logo.png" alt="JagoPDF Logo" onerror="this.style.display='none'">
-        <div class="brand-wordmark">Jago<span>PDF</span></div>
+        <div class="brand-wordmark" style="display:inline-flex;gap:0;">Jago<span>PDF</span></div>
         <span class="brand-badge">STUDIO</span>
       </a>
       <nav class="top-nav">
@@ -90,7 +89,6 @@ document.addEventListener("DOMContentLoaded", () => {
     `).join("");
   }
 
-  // Tambahkan Trust Strip SVG otomatis di bawah dropzone pada halaman alat
   const workCard = document.querySelector(".work-card");
   if (workCard) {
     const strip = document.createElement("div");
