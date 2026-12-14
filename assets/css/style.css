@@ -878,3 +878,462 @@ html, body {
     padding: 0.25rem 1.35rem;
   }
 }
+
+/* =========================================================
+   3-FASE UNIVERSAL WORKSPACE (UPLOAD -> PREVIEW -> DOWNLOAD)
+   ========================================================= */
+.app-shell.narrow {
+  max-width: 920px;
+}
+
+.ws-stage {
+  display: none;
+  animation: fadeSlideUp 0.25s ease forwards;
+}
+
+.ws-stage.active {
+  display: block;
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* FASE 2: PREVIEW & PENGATURAN 2-KOLOM */
+.ws-preview-layout {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.ws-files-panel {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.25rem;
+}
+
+.ws-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.ws-panel-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.btn-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 99px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.btn-mini:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.ws-thumb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 0.9rem;
+  max-height: 410px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.ws-thumb-card {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.ws-thumb-card:hover {
+  border-color: rgba(225, 29, 72, 0.4);
+}
+
+.ws-thumb-preview {
+  width: 100%;
+  height: 135px;
+  background: #f1f5f9;
+  border-radius: 9px;
+  margin-bottom: 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.05);
+}
+
+.ws-thumb-preview canvas, .ws-thumb-preview img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.ws-thumb-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: var(--text-main);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+
+.ws-thumb-actions {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: flex;
+  gap: 3px;
+}
+
+.ws-icon-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--text-main);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.ws-icon-btn:hover {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.ws-thumb-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-main);
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ws-thumb-meta {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Panel Kanan: Pengaturan & Tombol Aksi */
+.ws-options-panel {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.03);
+}
+
+.ws-opt-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ws-opt-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.ws-radio-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0.75rem 0.9rem;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.ws-radio-card:hover, .ws-radio-card.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.ws-radio-card input {
+  margin-top: 3px;
+  accent-color: var(--primary);
+}
+
+.ws-radio-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.ws-radio-desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.ws-input-text {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.86rem;
+  outline: none;
+}
+
+.ws-input-text:focus {
+  border-color: var(--primary);
+}
+
+.btn-process-full {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #e11d48, #be123c);
+  color: #ffffff;
+  border: none;
+  padding: 0.95rem 1.5rem;
+  border-radius: 14px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(225, 29, 72, 0.25);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-process-full:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(225, 29, 72, 0.35);
+}
+
+.btn-process-full:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Progress Bar saat memproses */
+.ws-progress-wrap {
+  display: none;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+}
+
+.ws-progress-wrap.show {
+  display: flex;
+}
+
+.ws-progress-bar {
+  width: 100%;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.ws-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #e11d48, #fb7185);
+  transition: width 0.25s ease;
+}
+
+.ws-progress-text {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* FASE 3: DOWNLOAD SCREEN SERAGAM */
+.ws-result-box {
+  text-align: center;
+  padding: 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.ws-success-badge {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #ecfdf5;
+  color: #059669;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.18);
+}
+
+.ws-result-box h2 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.ws-result-filecard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  max-width: 520px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1rem 1.25rem;
+  text-align: left;
+}
+
+.ws-result-fileinfo strong {
+  display: block;
+  font-size: 0.92rem;
+  color: var(--text-main);
+  word-break: break-all;
+}
+
+.ws-result-fileinfo span {
+  font-size: 0.78rem;
+  color: #059669;
+  font-weight: 600;
+}
+
+.ws-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.btn-download-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #059669, #047857);
+  color: #ffffff;
+  border: none;
+  padding: 0.9rem 2rem;
+  border-radius: 99px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(5, 150, 105, 0.28);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-download-main:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(5, 150, 105, 0.36);
+}
+
+.btn-secondary-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  padding: 0.85rem 1.4rem;
+  border-radius: 99px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-secondary-pill:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.ws-next-tools {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  width: 100%;
+  max-width: 580px;
+}
+
+.ws-next-tools p {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 0.65rem;
+}
+
+.ws-next-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.ws-next-chips a {
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-main);
+  background: #f1f5f9;
+  padding: 5px 12px;
+  border-radius: 99px;
+  transition: all 0.18s ease;
+}
+
+.ws-next-chips a:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+@media (max-width: 768px) {
+  .ws-preview-layout {
+    grid-template-columns: 1fr;
+  }
+  .ws-result-filecard {
+    flex-direction: column;
+    text-align: center;
+  }
+}
