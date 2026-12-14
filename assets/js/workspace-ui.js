@@ -152,11 +152,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       try {
         const extraNote = noteEl ? noteEl.value : "";
-        if (job.toolKey === "word" && window.JagoEngine && extraNote.trim() && job.files && job.files[0]) {
-          const baseTitle = job.outputFilename.replace(/\.docx$/i, "");
-          const pagesData = await window.JagoEngine.renderPdfPagesHighRes(job.files[0], null, isEN);
-          job.outputBlob = await window.JagoEngine.buildLayoutDocxBlob(pagesData, extraNote, baseTitle);
-        }
+        // Pertahankan file .docx asli hasil konversi CloudConvert secara utuh
         job.extraNote = extraNote;
         await window.JagoStore.save(job);
         window.location.href = downloadPageUrl;

@@ -1,4 +1,6 @@
 window.JagoEngine = {
+  ccToken: "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiOTNjOTJjNGU4Zjc0MzJlZmQ1OWEwZTFmM2U0YTlkZWI3M2E3MDZmNGE2ODhiMzdmMWFkZGU4NDhjOGZiMGRmZTM5NzIwOGVlNjdiNDM1M2EiLCJpYXQiOjE3OTcyNTQzNDcuNjM0MTIsIm5iZiI6MTc5NzI1NDM0Ny42MzQxMjEsImV4cCI6NDk1MjkyNzk0Ny42MzAxMDYsInN1YiI6Ijc3OTU0MTA4Iiwic2NvcGVzIjpbInRhc2sucmVhZCIsInRhc2sud3JpdGUiLCJ1c2VyLnJlYWQiLCJ1c2VyLndyaXRlIl19.azt2UF7zWjR8s9FExzaguJMAO2jDtXWwiAC7FV9vwjVDdkwSNokEYrNuTiNVxFyimmOaY-RuZ0vIeGwxAVKprVvNGm-xnoy9Tp3oEG-3EFG0rmJgn6UKOSMYgUgNxeWlyJWBgjtMi8FMO3nEBecRTAbk3hHiwbxVPBTDQw1V9_zBxYfyFii2DYgYKo9CssapO2QiT6FtusOHl6CneQQD08CNeu8y1vBs-Thai5NAbjWXxQngjs_yFY6sv8hhDoxInkMeY0YoevF5emVi0q2Lf647EIdpESH4lHcGDdAaNLErkd_DeprjY3vIzqkvNVham3dmv5cEQKeVn807kNGPTj7xcWWhL3n3Ek-og1h1mes1vp1ncXIsrei6cHwfz52w7xU-xSKrTGV6ITZYGGTQmvjt71AsvOX6sMHOnX-OUnNPftkivpbIt5DWMrzwOmGztoerJJlfMnUZWLQ3yKKdhGqst6DEjtrtM7QcbQ5sye4En-kMhzSjG56FTaNuYtG-Mx2rr2rVXBtrX2VY5bR7Q5kiONcJbP5vQ7vvV32r0OJp6NIRDUxKkUsNof7nUtLLMExnUoTN_eSxDmHPaUZFYs6Mh-nV1H-rfNJKDhoquug3YGHbHMnQisWU8DROl_5I9WRtx7hVTfGs-oB9zTRHCsTR-LZnikjFdSZZyxk50FU",
+
   loadScript(src) {
     return new Promise((resolve, reject) => {
       if (document.querySelector(`script[src="${src}"]`)) return resolve();
@@ -18,117 +20,106 @@ window.JagoEngine = {
     }
   },
 
-  async ensureDocxJs() {
-    if (!window.docx) {
-      await this.loadScript("https://unpkg.com/docx@8.5.0/build/index.umd.js");
-    }
-  },
-
-  // Render seluruh halaman PDF dengan presisi tinggi (menjaga kop surat, tabel, font, dan tata letak 100% mirip aslinya)
-  async renderPdfPagesHighRes(file, onProgress, isEN) {
+  // Render halaman PDF untuk ditampilkan bersih di Halaman Pratinjau
+  async renderPreviewImages(file) {
     await this.ensurePdfJs();
     const arrayBuffer = await file.arrayBuffer();
     const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-    const totalPages = pdf.numPages;
-    const pagesData = [];
+    const previews = [];
+    const maxPreview = Math.min(pdf.numPages, 6);
 
-    for (let p = 1; p <= totalPages; p++) {
-      if (onProgress) {
-        const pct = Math.round((p / totalPages) * 85);
-        onProgress(pct, isEN ? `Rendering page ${p} of ${totalPages}...` : `Merender halaman ${p} dari ${totalPages}...`);
-      }
-
+    for (let p = 1; p <= maxPreview; p++) {
       const page = await pdf.getPage(p);
-      const viewport = page.getViewport({ scale: 2.0 }); // 2x DPI tajam untuk dokumen cetak
+      const viewport = page.getViewport({ scale: 1.5 });
       const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
       canvas.width = viewport.width;
       canvas.height = viewport.height;
-
-      await page.render({ canvasContext: ctx, viewport }).promise;
-
-      const dataUrl = canvas.toDataURL("image/png");
-      const res = await fetch(dataUrl);
-      const imgBuffer = await res.arrayBuffer();
-
-      pagesData.push({
-        pageNumber: p,
-        widthPt: viewport.width / 2.0,
-        heightPt: viewport.height / 2.0,
-        dataUrl,
-        imgBuffer
-      });
+      await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+      previews.push(canvas.toDataURL("image/jpeg", 0.88));
     }
-
-    return pagesData;
+    return previews;
   },
 
-  // Rakit file .docx asli dengan ukuran halaman & margin presisi 100% seperti PDF aslinya
-  async buildLayoutDocxBlob(pagesData, extraNote, title) {
-    await this.ensureDocxJs();
-    const { Document, Packer, Paragraph, ImageRun, TextRun, PageBreak } = window.docx;
+  // Konversi PDF ke Word (.docx) murni menggunakan CloudConvert API v2 (Sync Jobs Endpoint)
+  async convertPdfToWordCloudConvert(file, onProgress, isEN) {
+    if (onProgress) onProgress(20, isEN ? "Initializing conversion job..." : "Menyiapkan mesin konversi...");
 
-    // Gunakan rasio halaman pertama (konversi point PDF 1/72 inch ke twips 1/1440 inch -> dikali 20)
-    const first = pagesData[0];
-    const pageW = Math.round(first.widthPt * 20);
-    const pageH = Math.round(first.heightPt * 20);
+    // 1. Buat Job: import/upload -> convert (pdf -> docx) -> export/url
+    const jobRes = await fetch("https://api.cloudconvert.com/v2/jobs", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${this.ccToken}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        tasks: {
+          "import-pdf": {
+            operation: "import/upload"
+          },
+          "convert-docx": {
+            operation: "convert",
+            input: ["import-pdf"],
+            input_format: "pdf",
+            output_format: "docx"
+          },
+          "export-docx": {
+            operation: "export/url",
+            input: ["convert-docx"],
+            inline: false,
+            archive_multiple_files: false
+          }
+        }
+      })
+    });
 
-    // Konversi point PDF ke pixel tampilan Word (96 DPI -> 1 pt = 1.3333 px)
-    const imgPxW = Math.round(first.widthPt * 1.3333);
-    const imgPxH = Math.round(first.heightPt * 1.3333);
+    const jobJson = await jobRes.json();
+    if (!jobRes.ok) {
+      throw new Error(jobJson.message || "Gagal membuat tugas di CloudConvert.");
+    }
 
-    const children = [];
+    const importTask = jobJson.data.tasks.find((t) => t.name === "import-pdf");
+    const uploadForm = importTask.result.form;
 
-    pagesData.forEach((pg, idx) => {
-      children.push(
-        new Paragraph({
-          spacing: { before: 0, after: 0 },
-          children: [
-            new ImageRun({
-              data: pg.imgBuffer,
-              transformation: {
-                width: imgPxW,
-                height: imgPxH
-              }
-            })
-          ]
-        })
-      );
+    // 2. Unggah file PDF langsung ke storage upload CloudConvert
+    if (onProgress) onProgress(45, isEN ? "Uploading PDF file..." : "Mengunggah dokumen PDF...");
+    const formData = new FormData();
+    Object.entries(uploadForm.parameters).forEach(([k, v]) => {
+      formData.append(k, v);
+    });
+    formData.append("file", file);
 
-      if (idx < pagesData.length - 1) {
-        children.push(new Paragraph({ children: [new PageBreak()] }));
+    const uploadRes = await fetch(uploadForm.url, {
+      method: "POST",
+      body: formData
+    });
+
+    if (!uploadRes.ok) {
+      throw new Error("Gagal mengunggah file PDF ke server konversi.");
+    }
+
+    // 3. Tunggu proses konversi selesai via endpoint sync.api.cloudconvert.com
+    if (onProgress) onProgress(75, isEN ? "Converting layout & tables to Word..." : "Mengonversi tabel & tata letak ke Word...");
+    const syncRes = await fetch(`https://sync.api.cloudconvert.com/v2/jobs/${jobJson.data.id}`, {
+      headers: {
+        "Authorization": `Bearer ${this.ccToken}`
       }
     });
 
-    // Jika pengguna menambahkan catatan/teks tambahan di halaman pratinjau, tambahkan di halaman akhir
-    if (extraNote && extraNote.trim()) {
-      children.push(new Paragraph({ children: [new PageBreak()] }));
-      extraNote.trim().split(/\r?\n/).forEach((line) => {
-        children.push(
-          new Paragraph({
-            spacing: { after: 120 },
-            children: [new TextRun({ text: line, font: "Calibri", size: 22 })]
-          })
-        );
-      });
+    const syncJson = await syncRes.json();
+    if (!syncRes.ok || syncJson.data.status === "error") {
+      const failedTask = (syncJson.data?.tasks || []).find((t) => t.status === "error");
+      throw new Error(failedTask?.message || syncJson.message || "Konversi PDF ke Word gagal.");
     }
 
-    const doc = new Document({
-      creator: "JagoPDF Studio",
-      title: title || "Dokumen JagoPDF",
-      sections: [
-        {
-          properties: {
-            page: {
-              size: { width: pageW, height: pageH },
-              margin: { top: 0, right: 0, bottom: 0, left: 0 }
-            }
-          },
-          children
-        }
-      ]
-    });
+    const exportTask = syncJson.data.tasks.find((t) => t.name === "export-docx");
+    const fileUrl = exportTask?.result?.files?.[0]?.url;
+    if (!fileUrl) {
+      throw new Error("File hasil konversi tidak ditemukan.");
+    }
 
-    return await Packer.toBlob(doc);
+    // 4. Unduh file .docx murni hasil konversi
+    if (onProgress) onProgress(95, isEN ? "Finalizing .docx file..." : "Menyiapkan file .docx...");
+    const docxRes = await fetch(fileUrl);
+    return await docxRes.blob();
   }
 };
