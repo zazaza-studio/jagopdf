@@ -1417,19 +1417,29 @@ header,
 
 
 
-/* PATEN: Kontainer Teks SEO Lebar Penuh Sejajar Banner Atas di Seluruh Halaman Alat */
+
+/* PATEN: Kotak Kerja Upload Ramping Seperti Awal, Artikel SEO Saja yang Lebar Penuh */
 body[data-role="tool"] main,
-body[data-role="tool"] .work-wrap,
 body[data-role="tool"] .tool-shell,
 body[data-role="tool"] .container {
   max-width: 1140px !important;
   width: 100% !important;
 }
 
+body[data-role="tool"] .work-card,
+body[data-role="tool"] .upload-card,
+body[data-role="tool"] .tool-card-main,
+body[data-role="tool"] section:has(#dropzone),
+body[data-role="tool"] div:has(> #dropzone) {
+  max-width: 780px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
 .tool-seo-wide {
   width: 100% !important;
-  max-width: 100% !important;
-  margin: 1.5rem 0 2.75rem 0 !important;
+  max-width: 1140px !important;
+  margin: 1.75rem auto 2.75rem auto !important;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 20px;
