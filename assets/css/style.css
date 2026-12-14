@@ -741,3 +741,39 @@ html, body {
     grid-template-columns: 1fr;
   }
 }
+
+/* FULL SCREEN LAYOUT UNTUK BERANDA & HALAMAN INDEKS */
+.topbar, .footerbar {
+  max-width: 100%;
+  padding-left: 2.5rem;
+  padding-right: 2.5rem;
+}
+
+.app-shell {
+  max-width: 100%;
+  padding-left: 2.5rem;
+  padding-right: 2.5rem;
+}
+
+/* Hanya halaman alat individual yang tetap menjaga fokus kotak kerja */
+.app-shell.narrow {
+  max-width: 820px;
+}
+
+/* Grid Kartu Beranda & Blog Melebar Otomatis Mengisi Layar Penuh */
+.tools-grid, .blog-grid {
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.content-card, .ad-slot {
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .topbar, .footerbar, .app-shell {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+}
