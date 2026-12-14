@@ -12,6 +12,7 @@
             --bg-card: #ffffff;
             --text-main: #0f172a;
             --text-muted: #64748b;
+            --border: #e2e8f0;
         }
 
         * {
@@ -24,17 +25,17 @@
         html, body {
             background-color: var(--bg-app);
             color: var(--text-main);
-            height: 100vh;
+            min-height: 100vh;
             width: 100%;
-            overflow-x: hidden; /* Hilangkan scroll samping di bawah */
+            overflow-x: hidden;
             display: flex;
             flex-direction: column;
         }
 
-        /* Top Header */
+        /* Top Navbar */
         .topbar {
-            height: 64px;
-            padding: 0 2rem;
+            height: 66px;
+            padding: 0 2.5rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -59,6 +60,29 @@
             border-radius: 99px;
             font-weight: 700;
             letter-spacing: 0.5px;
+        }
+
+        .top-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .top-nav button {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.5rem 0.95rem;
+            border-radius: 99px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .top-nav button:hover {
+            background: rgba(255, 255, 255, 0.85);
+            color: var(--primary);
         }
 
         .status-pill {
@@ -87,10 +111,10 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 0 2rem 2rem;
+            padding: 1rem 2rem;
         }
 
-        /* Floating Icon Dock di Kiri (Hanya Ikon -> Hover Muncul Teks + Ikon Nyembul) */
+        /* Floating Icon Dock di Kiri */
         .sidebar-dock {
             position: fixed;
             left: 1.5rem;
@@ -99,13 +123,13 @@
             display: flex;
             flex-direction: column;
             gap: 0.85rem;
-            z-index: 50;
+            z-index: 40;
         }
 
         .nav-item {
             display: inline-flex;
             align-items: center;
-            width: 48px; /* Hanya selebar ikon bulat saat normal */
+            width: 48px;
             height: 48px;
             padding: 4px;
             border-radius: 99px;
@@ -150,16 +174,15 @@
             transition: opacity 0.22s ease, transform 0.28s ease;
         }
 
-        /* Efek Hover: Gelembung Memanjang, Tulisan Muncul, Ikon Nyembul Lebih Besar */
         .nav-item:hover {
             width: 175px;
             background: #ffffff;
             box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
-            overflow: visible; /* Supaya ikon yang nyembul tidak terpotong */
+            overflow: visible;
         }
 
         .nav-item:hover .nav-icon {
-            transform: scale(1.22); /* Ikon nyembul lebih besar dari gelembung tulisan */
+            transform: scale(1.22);
             box-shadow: 0 6px 16px rgba(225, 29, 72, 0.28);
             background: var(--primary);
             color: #ffffff;
@@ -170,7 +193,6 @@
             transform: translateX(0);
         }
 
-        /* Kondisi Menu Aktif */
         .nav-item.active .nav-icon {
             background: var(--primary);
             color: #ffffff;
@@ -216,7 +238,7 @@
             border: 2px dashed #cbd5e1;
             border-radius: 18px;
             background: #f8fafc;
-            padding: 4.25rem 2rem;
+            padding: 4rem 2rem;
             text-align: center;
             cursor: pointer;
             transition: all 0.2s ease;
@@ -228,18 +250,21 @@
         }
 
         .drop-icon {
-            width: 56px;
-            height: 56px;
+            width: 64px;
+            height: 64px;
             background: #fff;
             border-radius: 50%;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-            margin: 0 auto 1rem;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+            margin: 0 auto 1.1rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.35rem;
             color: var(--primary);
-            font-weight: bold;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .dropzone:hover .drop-icon {
+            transform: translateY(-4px) scale(1.06);
         }
 
         .btn-action {
@@ -277,18 +302,136 @@
             display: block;
         }
 
+        /* Footer Bawah */
+        .footerbar {
+            padding: 1rem 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .footer-links {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .footer-links button:hover {
+            color: var(--primary);
+        }
+
+        /* Modal Popup untuk Panduan, Tips & Halaman Legal */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            border-radius: 20px;
+            max-width: 620px;
+            width: 100%;
+            max-height: 82vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+            animation: popIn 0.22s ease;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            padding: 1.25rem 1.75rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        .modal-close {
+            background: #f1f5f9;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        .modal-close:hover {
+            background: #ffe4e6;
+            color: var(--primary);
+        }
+
+        .modal-body {
+            padding: 1.5rem 1.75rem;
+            overflow-y: auto;
+            font-size: 0.92rem;
+            line-height: 1.65;
+            color: #334155;
+        }
+
+        .modal-body h4 {
+            color: var(--text-main);
+            margin: 1rem 0 0.35rem;
+            font-size: 0.98rem;
+        }
+
+        .modal-body h4:first-child {
+            margin-top: 0;
+        }
+
         /* Responsif Layar HP */
         @media (max-width: 768px) {
-            html, body {
-                height: auto;
-                overflow-y: auto;
-            }
             .topbar {
                 padding: 0 1.25rem;
+                flex-wrap: wrap;
+                height: auto;
+                padding-top: 0.85rem;
+                gap: 0.5rem;
+            }
+            .top-nav {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+                padding-top: 0.25rem;
             }
             .app-shell {
                 flex-direction: column;
-                padding: 0.5rem 1rem 2rem;
+                padding: 1rem;
             }
             .sidebar-dock {
                 position: static;
@@ -323,24 +466,41 @@
             .dropzone {
                 padding: 2.5rem 1.25rem;
             }
+            .footerbar {
+                flex-direction: column;
+                gap: 0.75rem;
+                text-align: center;
+                padding: 1.25rem;
+            }
+            .footer-links {
+                justify-content: center;
+            }
         }
     </style>
 </head>
 <body>
 
+    <!-- Navbar Atas -->
     <header class="topbar">
         <a href="#" class="brand">
             Jago<span style="color: var(--primary);">PDF</span>
             <span class="brand-badge">STUDIO</span>
         </a>
+
+        <nav class="top-nav">
+            <button onclick="openModal('panduan')">Panduan Alat</button>
+            <button onclick="openModal('tips')">Tips & Trik</button>
+            <button onclick="openModal('faq')">FAQ</button>
+        </nav>
+
         <div class="status-pill">
             <span class="status-dot"></span>
             Diproses Lokal
         </div>
     </header>
 
+    <!-- Area Kerja Utama -->
     <div class="app-shell">
-        <!-- Menu Gelembung Melayang di Kiri -->
         <aside class="sidebar-dock">
             <button class="nav-item active" onclick="switchTool('PDF ke Word', 'Konversi dokumen PDF menjadi file .docx yang rapi dan bisa diedit.', false, this)">
                 <span class="nav-icon">W</span>
@@ -363,7 +523,6 @@
             </button>
         </aside>
 
-        <!-- Area Kerja Utama -->
         <main class="workspace">
             <div class="work-card">
                 <div class="work-header">
@@ -372,8 +531,14 @@
                 </div>
 
                 <div class="dropzone" id="dropzone" onclick="document.getElementById('file-input').click()">
-                    <div class="drop-icon">↑</div>
-                    <p style="font-weight: 600; font-size: 1.05rem;">Tarik & jatuhkan file PDF di area ini</p>
+                    <div class="drop-icon">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                            <path d="M12 13v8"/>
+                            <path d="m9 16 3-3 3 3"/>
+                        </svg>
+                    </div>
+                    <p style="font-weight: 600; font-size: 1.05rem;">Tarik & letakkan file PDF disini</p>
                     <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 4px;">Mendukung drag-and-drop langsung dari folder laptop</p>
                     <button type="button" class="btn-action">Pilih File PDF</button>
                     <input type="file" id="file-input" accept="application/pdf" style="display: none;">
@@ -384,6 +549,28 @@
                 </div>
             </div>
         </main>
+    </div>
+
+    <!-- Footer Bawah -->
+    <footer class="footerbar">
+        <div>&copy; 2026 <strong>JagoPDF</strong>. Semua Hak Cipta Dilindungi.</div>
+        <div class="footer-links">
+            <button onclick="openModal('tentang')">Tentang</button>
+            <button onclick="openModal('kontak')">Kontak</button>
+            <button onclick="openModal('privasi')">Kebijakan Privasi</button>
+            <button onclick="openModal('ketentuan')">Ketentuan Layanan</button>
+        </div>
+    </footer>
+
+    <!-- Modal Informasi -->
+    <div class="modal-backdrop" id="info-modal" onclick="closeModalOnBackdrop(event)">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modal-title">Judul</h3>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body" id="modal-content"></div>
+        </div>
     </div>
 
     <script>
@@ -430,6 +617,75 @@
             const names = Array.from(files).map(f => `${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)`);
             statusText.innerHTML = names.join(' • ');
             statusBox.classList.add('show');
+        }
+
+        // Data Konten Modal Navbar & Footer
+        const modalData = {
+            panduan: {
+                title: 'Panduan Lengkap Alat JagoPDF',
+                body: `
+                    <h4>1. PDF ke Word (.docx)</h4>
+                    <p>Pilih menu ikon <strong>W</strong> di sisi kiri, lalu tarik file PDF Anda ke kotak unggah. Dokumen akan dikonversi menjadi format Microsoft Word (.docx) yang teks dan paragrafnya dapat langsung diedit.</p>
+                    <h4>2. Gabung PDF (Merge)</h4>
+                    <p>Pilih menu ikon <strong>+</strong>, kemudian pilih dua atau lebih file PDF secara bersamaan dari folder komputer Anda untuk digabungkan menjadi satu dokumen berurutan.</p>
+                    <h4>3. Pisah PDF (Split)</h4>
+                    <p>Pilih menu ikon <strong>/</strong> untuk memisahkan halaman-halaman tertentu dari dokumen PDF besar menjadi file terpisah.</p>
+                    <h4>4. Kompres PDF</h4>
+                    <p>Pilih menu ikon <strong>↓</strong> untuk mengecilkan ukuran file PDF agar memenuhi syarat unggah portal kerja, kampus, atau instansi.</p>
+                `
+            },
+            tips: {
+                title: 'Tips & Trik Mengolah Dokumen PDF',
+                body: `
+                    <h4>Pastikan PDF Bukan Hasil Foto Buram</h4>
+                    <p>Untuk hasil konversi <strong>PDF ke Word</strong> yang paling rapi, gunakan dokumen PDF yang teksnya masih bisa diblok/disalin. Dokumen hasil scan miring atau buram akan lebih sulit dibaca tata letaknya.</p>
+                    <h4>Urutkan Nama File Sebelum Menggabungkan</h4>
+                    <p>Saat memakai fitur <strong>Gabung PDF</strong>, beri awalan angka pada nama file (contoh: <code>01-Sampul.pdf</code>, <code>02-Isi.pdf</code>) agar urutan halaman otomatis tersusun rapi.</p>
+                `
+            },
+            faq: {
+                title: 'Pertanyaan Umum (FAQ)',
+                body: `
+                    <h4>Apakah JagoPDF benar-benar gratis?</h4>
+                    <p>Ya, seluruh alat di JagoPDF dapat digunakan secara gratis tanpa batas jumlah harian dan tanpa watermark.</p>
+                    <h4>Apakah file dokumen saya aman?</h4>
+                    <p>Sangat aman. JagoPDF memproses dokumen langsung di memori browser perangkat Anda sehingga file tidak pernah dikirim atau disimpan di server pihak ketiga.</p>
+                `
+            },
+            tentang: {
+                title: 'Tentang JagoPDF',
+                body: `<p><strong>JagoPDF Studio</strong> adalah aplikasi web ringan yang dirancang khusus untuk membantu pelajar, mahasiswa, dan pekerja mengolah dokumen PDF dengan cepat, gratis, dan mengutamakan privasi penuh di browser.</p>`
+            },
+            kontak: {
+                title: 'Hubungi Kami',
+                body: `<p>Punya masukan fitur baru atau menemukan kendala saat menggunakan JagoPDF? Silakan hubungi tim pengembang kami melalui email: <strong>halo@jagopdf.id</strong> atau melalui repositori resmi kami.</p>`
+            },
+            privasi: {
+                title: 'Kebijakan Privasi',
+                body: `<p>Kami menghargai privasi dokumen Anda. Seluruh pemrosesan file PDF dilakukan secara lokal di sisi klien (client-side browser). Kami tidak mengumpulkan, membaca, menyimpan, maupun membagikan isi dokumen yang Anda proses di JagoPDF.</p>`
+            },
+            ketentuan: {
+                title: 'Ketentuan Layanan',
+                body: `<p>Layanan JagoPDF disediakan sebagaimana adanya ("as is") untuk membantu produktivitas pengelolaan dokumen PDF Anda. Pengguna bertanggung jawab penuh atas hak cipta dan legalitas dokumen yang diproses menggunakan layanan ini.</p>`
+            }
+        };
+
+        function openModal(key) {
+            const item = modalData[key];
+            if (!item) return;
+            document.getElementById('modal-title').innerText = item.title;
+            document.getElementById('modal-content').innerHTML = item.body;
+            document.getElementById('info-modal').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('info-modal').classList.remove('open');
+        }
+
+        function closeModalOnBackdrop(e) {
+            if (e.target.id === 'info-modal') {
+                closeModal();
+            }
         }
     </script>
 </body>
