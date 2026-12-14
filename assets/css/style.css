@@ -873,3 +873,115 @@ html, body {
 .extra-note-box textarea:focus {
   border-color: var(--primary);
 }
+
+/* Hero Split dengan Animasi Radar Orbit Merah */
+.hero-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.5rem;
+  text-align: left;
+  padding: 2.75rem 3rem;
+}
+
+.hero-copy {
+  flex: 1;
+  min-width: 280px;
+}
+
+.hero-copy h1 {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.hero-copy p {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.hero-radar {
+  position: relative;
+  width: 240px;
+  height: 240px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.radar-ring-outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px dashed rgba(225, 29, 72, 0.35);
+  animation: radarSpinCW 22s linear infinite;
+}
+
+.radar-ring-inner {
+  position: absolute;
+  inset: 38px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(225, 29, 72, 0.25);
+  animation: radarSpinCCW 14s linear infinite;
+}
+
+.radar-core {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e11d48, #be123c);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 12px rgba(225, 29, 72, 0.12), 0 12px 28px rgba(225, 29, 72, 0.32);
+  animation: radarPulse 2.6s ease-in-out infinite;
+  z-index: 2;
+}
+
+.orbit-badge {
+  position: absolute;
+  padding: 0.32rem 0.65rem;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #fecdd3;
+  color: #e11d48;
+  font-size: 0.72rem;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(225, 29, 72, 0.16);
+  animation: radarSpinCCW 22s linear infinite;
+}
+
+.orbit-pdf { top: -12px; left: 50%; transform: translateX(-50%); }
+.orbit-doc { bottom: 18px; left: -10px; }
+.orbit-jpg { bottom: 18px; right: -10px; }
+
+@keyframes radarSpinCW {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes radarSpinCCW {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes radarPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+@media (max-width: 860px) {
+  .hero-split {
+    flex-direction: column;
+    text-align: center;
+    padding: 2.2rem 1.5rem;
+  }
+  .hero-radar {
+    width: 200px;
+    height: 200px;
+  }
+}
