@@ -790,3 +790,29 @@ html, body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Penyelarasan Tombol Kapsul Ramping & Proporsional Sesuai Huruf */
+.btn-action,
+.btn-download-green,
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  min-width: unset !important;
+  padding: 0.54rem 1.35rem !important;
+  font-size: 0.87rem !important;
+  font-weight: 700;
+  line-height: 1.25;
+  border-radius: 999px;
+  letter-spacing: -0.01em;
+}
+
+.btn-ghost {
+  font-weight: 600;
+}
+
+.cat-btn {
+  padding: 0.38rem 0.9rem !important;
+  font-size: 0.82rem !important;
+}

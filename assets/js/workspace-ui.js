@@ -179,6 +179,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (dlLink) {
       dlLink.href = blobUrl;
       dlLink.download = job.outputFilename;
+      dlLink.addEventListener("click", () => {
+        dlLink.textContent = isEN ? "Downloaded..." : "Mengunduh...";
+        setTimeout(() => {
+          window.location.href = job.sourceUrl || homePageUrl;
+        }, 1200);
+      });
     }
   }
 });
