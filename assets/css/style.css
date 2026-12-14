@@ -777,3 +777,104 @@ html, body {
     padding-right: 1.25rem;
   }
 }
+
+/* Gaya Daftar Artikel Blog Normal (Lebar Penuh, Bersih, Tanpa Kotak Mengambang) */
+.blog-header {
+  padding: 1rem 0 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.blog-header h1 {
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.35rem;
+}
+
+.blog-header p {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.article-list {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 0.5rem 2.25rem;
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.035);
+}
+
+.article-row {
+  padding: 1.65rem 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.article-row:last-child {
+  border-bottom: none;
+}
+
+.article-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.article-meta span.date {
+  color: var(--text-muted);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.article-row h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.article-row h2 a {
+  text-decoration: none;
+  color: var(--text-main);
+  transition: color 0.2s ease;
+}
+
+.article-row h2 a:hover {
+  color: var(--primary);
+}
+
+.article-row p {
+  font-size: 0.94rem;
+  color: #475569;
+  line-height: 1.68;
+}
+
+.read-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-decoration: none;
+  margin-top: 0.2rem;
+}
+
+.read-more:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .article-list {
+    padding: 0.25rem 1.35rem;
+  }
+}
