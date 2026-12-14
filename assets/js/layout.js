@@ -37,45 +37,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const footerMenus = isEN
     ? [
-        { label: "About", href: root + "en/info/about.html" },
-        { label: "Contact", href: root + "en/info/contact.html" },
-        { label: "Privacy Policy", href: root + "en/info/privacy-policy.html" },
-        { label: "Terms of Service", href: root + "en/info/terms-of-service.html" }
+        { key: "about", label: "About", href: root + "en/info/about.html" },
+        { key: "contact", label: "Contact", href: root + "en/info/contact.html" },
+        { key: "privacy", label: "Privacy Policy", href: root + "en/info/privacy-policy.html" },
+        { key: "terms", label: "Terms of Service", href: root + "en/info/terms-of-service.html" }
       ]
     : [
-        { label: "Tentang", href: root + "info/tentang.html" },
-        { label: "Kontak", href: root + "info/kontak.html" },
-        { label: "Kebijakan Privasi", href: root + "info/kebijakan-privasi.html" },
-        { label: "Ketentuan Layanan", href: root + "info/ketentuan-layanan.html" }
+        { key: "tentang", label: "Tentang", href: root + "info/tentang.html" },
+        { key: "kontak", label: "Kontak", href: root + "info/kontak.html" },
+        { key: "privasi", label: "Kebijakan Privasi", href: root + "info/kebijakan-privasi.html" },
+        { key: "ketentuan", label: "Ketentuan Layanan", href: root + "info/ketentuan-layanan.html" }
       ];
 
-  // Render Header Navbar
   const headerEl = document.getElementById("app-header");
   if (headerEl) {
     headerEl.className = "topbar";
     headerEl.innerHTML = `
       <a href="${homeUrl}" class="brand">
         <img src="${root}assets/image/logo.png" alt="JagoPDF Logo" onerror="this.style.display='none'">
-        <div class="brand-text">Jago<span>PDF</span></div>
+        <div class="brand-wordmark">Jago<span>PDF</span></div>
         <span class="brand-badge">STUDIO</span>
       </a>
       <nav class="top-nav">
         ${topMenus.map(m => `<a href="${m.href}" class="${activeKey === m.key ? 'active' : ''}">${m.label}</a>`).join("")}
       </nav>
-      <div class="top-right">
-        <div class="lang-switch">
-          <a href="${isEN ? altUrl : '#'}" class="${!isEN ? 'active' : ''}">ID</a>
-          <a href="${!isEN ? altUrl : '#'}" class="${isEN ? 'active' : ''}">EN</a>
-        </div>
-        <div class="status-pill">
-          <span class="status-dot"></span>
-          ${isEN ? "Local Processing" : "Diproses Lokal"}
-        </div>
+      <div class="lang-switch" aria-label="Language Switcher">
+        <a href="${isEN ? altUrl : '#'}" class="${!isEN ? 'active' : ''}">ID</a>
+        <a href="${!isEN ? altUrl : '#'}" class="${isEN ? 'active' : ''}">EN</a>
       </div>
     `;
   }
 
-  // Render Sidebar Dock Kiri
   const dockEl = document.getElementById("app-dock");
   if (dockEl) {
     dockEl.className = "sidebar-dock";
@@ -87,14 +79,13 @@ document.addEventListener("DOMContentLoaded", () => {
     `).join("");
   }
 
-  // Render Footer Bawah
   const footerEl = document.getElementById("app-footer");
   if (footerEl) {
     footerEl.className = "footerbar";
     footerEl.innerHTML = `
-      <div>&copy; 2026 <strong>JagoPDF</strong>. ${isEN ? "All Rights Reserved." : "Semua Hak Cipta Dilindungi."}</div>
+      <div>&copy; 2026 <strong style="color:var(--text-main);">Jago<span style="color:var(--primary);">PDF</span></strong>. ${isEN ? "All Rights Reserved." : "Semua Hak Cipta Dilindungi."}</div>
       <div class="footer-links">
-        ${footerMenus.map(f => `<a href="${f.href}">${f.label}</a>`).join("")}
+        ${footerMenus.map(f => `<a href="${f.href}" class="${activeKey === f.key ? 'active' : ''}">${f.label}</a>`).join("")}
       </div>
     `;
   }
