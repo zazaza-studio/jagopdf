@@ -985,3 +985,64 @@ html, body {
     height: 200px;
   }
 }
+
+/* Modal Notifikasi Keren di Tengah Halaman */
+.jago-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 1rem;
+  opacity: 0;
+  animation: jagoFadeIn 0.2s ease forwards;
+}
+
+.jago-modal-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  max-width: 400px;
+  width: 100%;
+  padding: 1.75rem 1.5rem;
+  text-align: center;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+  transform: scale(0.92);
+  animation: jagoPopIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.jago-modal-badge {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 0.9rem;
+  border-radius: 50%;
+  background: #fff1f2;
+  color: #e11d48;
+  border: 1.5px solid #fecdd3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 1.25rem;
+}
+
+.jago-modal-card h3 {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 0.45rem;
+}
+
+.jago-modal-card p {
+  font-size: 0.9rem;
+  color: #475569;
+  line-height: 1.55;
+  margin-bottom: 1.35rem;
+  word-break: break-word;
+}
+
+@keyframes jagoFadeIn { to { opacity: 1; } }
+@keyframes jagoPopIn { to { transform: scale(1); } }

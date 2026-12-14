@@ -97,21 +97,32 @@ window.JagoEngine = {
       throw new Error("Gagal mengunggah file PDF ke server konversi.");
     }
 
-    // 3. Tunggu proses konversi selesai via endpoint sync.api.cloudconvert.com
-    if (onProgress) onProgress(75, isEN ? "Converting layout & tables to Word..." : "Mengonversi tabel & tata letak ke Word...");
-    const syncRes = await fetch(`https://sync.api.cloudconvert.com/v2/jobs/${jobJson.data.id}`, {
-      headers: {
-        "Authorization": `Bearer ${this.ccToken}`
+    // 3. Polling status tugas langsung via api.cloudconvert.com (100% CORS-friendly dari browser)
+    if (onProgress) onProgress(70, isEN ? "Converting layout & tables to Word..." : "Mengonversi tabel & tata letak ke Word...");
+    let finishedJob = null;
+    for (let attempt = 0; attempt < 45; attempt++) {
+      await new Promise((r) => setTimeout(r, 1500));
+      const statusRes = await fetch(`https://api.cloudconvert.com/v2/jobs/${jobJson.data.id}`, {
+        headers: { "Authorization": `Bearer ${this.ccToken}` }
+      });
+      const statusJson = await statusRes.json();
+      if (!statusRes.ok) {
+        throw new Error(statusJson.message || "Gagal memeriksa status konversi.");
       }
-    });
-
-    const syncJson = await syncRes.json();
-    if (!syncRes.ok || syncJson.data.status === "error") {
-      const failedTask = (syncJson.data?.tasks || []).find((t) => t.status === "error");
-      throw new Error(failedTask?.message || syncJson.message || "Konversi PDF ke Word gagal.");
+      if (statusJson.data.status === "finished") {
+        finishedJob = statusJson.data;
+        break;
+      }
+      if (statusJson.data.status === "error") {
+        const failedTask = (statusJson.data.tasks || []).find((t) => t.status === "error");
+        throw new Error(failedTask?.message || "Konversi PDF ke Word gagal di server.");
+      }
+    }
+    if (!finishedJob) {
+      throw new Error(isEN ? "Conversion timed out. Please try again." : "Waktu konversi habis. Silakan coba lagi.");
     }
 
-    const exportTask = syncJson.data.tasks.find((t) => t.name === "export-docx");
+    const exportTask = finishedJob.tasks.find((t) => t.name === "export-docx");
     const fileUrl = exportTask?.result?.files?.[0]?.url;
     if (!fileUrl) {
       throw new Error("File hasil konversi tidak ditemukan.");

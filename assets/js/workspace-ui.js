@@ -114,7 +114,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         window.location.href = previewPageUrl;
       } catch (err) {
-        alert((isEN ? "Failed to process file: " : "Gagal memproses file: ") + err.message);
+        window.JagoNotify(isEN ? "Processing Failed" : "Gagal Memproses File", err.message);
         btn.disabled = false;
         btn.textContent = isEN ? "Process Now" : "Proses Sekarang";
       }
@@ -157,7 +157,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         await window.JagoStore.save(job);
         window.location.href = downloadPageUrl;
       } catch (err) {
-        alert((isEN ? "Error saving document: " : "Gagal menyimpan dokumen: ") + err.message);
+        window.JagoNotify(isEN ? "Save Failed" : "Gagal Menyimpan Dokumen", err.message);
         btn.disabled = false;
         btn.textContent = isEN ? "Save & Continue to Download" : "Simpan & Lanjut ke Download";
       }

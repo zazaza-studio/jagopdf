@@ -1,3 +1,28 @@
+
+window.JagoNotify = function(title, message) {
+  const isEN = document.body?.dataset?.lang === "en";
+  const existing = document.querySelector(".jago-modal-backdrop");
+  if (existing) existing.remove();
+
+  const overlay = document.createElement("div");
+  overlay.className = "jago-modal-backdrop";
+  overlay.innerHTML = `
+    <div class="jago-modal-card" role="dialog" aria-modal="true">
+      <div class="jago-modal-badge">!</div>
+      <h3>${title}</h3>
+      <p>${message}</p>
+      <button type="button" class="btn-action" id="jago-modal-close" style="margin:0 auto;">
+        ${isEN ? "Got It" : "Mengerti"}
+      </button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  const close = () => overlay.remove();
+  overlay.querySelector("#jago-modal-close").addEventListener("click", close);
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   // Pasang Favicon SVG Merah Tajam otomatis di title bar browser
   if (!document.querySelector('link[rel="icon"]')) {
