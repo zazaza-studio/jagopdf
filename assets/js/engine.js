@@ -52,7 +52,8 @@ window.JagoEngine = {
           row = { y, items: [] };
           linesMap.push(row);
         }
-        row.items.push({ x, str });
+        const isDup = row.items.some((existing) => existing.str.trim() === str.trim() && Math.abs(existing.x - x) <= 3);
+        if (!isDup) row.items.push({ x, str });
       });
 
       // Urutkan dari atas ke bawah (Y terbesar ke terkecil) dan kiri ke kanan (X terkecil ke terbesar)

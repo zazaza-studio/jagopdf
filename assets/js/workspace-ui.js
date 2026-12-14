@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       <div class="selected-actions">
         <button type="button" class="btn-ghost" id="ws-change-btn">${isEN ? "Change File" : "Ganti File"}</button>
         <button type="button" class="btn-action" id="ws-process-btn" style="margin-top:0;">
-          ${isEN ? "Process Now →" : "Proses Sekarang →"}
+          ${isEN ? "Process Now" : "Proses Sekarang"}
         </button>
       </div>
     `;
@@ -121,7 +121,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       } catch (err) {
         alert((isEN ? "Failed to process file: " : "Gagal memproses file: ") + err.message);
         btn.disabled = false;
-        btn.textContent = isEN ? "Process Now →" : "Proses Sekarang →";
+        btn.textContent = isEN ? "Process Now" : "Proses Sekarang";
       }
     });
   }
@@ -159,7 +159,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       } catch (err) {
         alert((isEN ? "Error saving document: " : "Gagal menyimpan dokumen: ") + err.message);
         btn.disabled = false;
-        btn.textContent = isEN ? "Save & Continue to Download →" : "Simpan & Lanjut ke Download →";
+        btn.textContent = isEN ? "Save & Continue to Download" : "Simpan & Lanjut ke Download";
       }
     });
   }
@@ -174,15 +174,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
 
-    document.getElementById("dl-filename").textContent = job.outputFilename;
-    document.getElementById("dl-meta").textContent = `${job.toolTitle} • ${formatSize(job.outputBlob.size)} • ${isEN ? "Ready to Download" : "Siap Diunduh"}`;
-
     const blobUrl = URL.createObjectURL(job.outputBlob);
     const dlLink = document.getElementById("dl-now-btn");
-    dlLink.href = blobUrl;
-    dlLink.download = job.outputFilename;
-
-    document.getElementById("dl-preview-btn").href = previewPageUrl;
-    document.getElementById("dl-another-btn").href = job.sourceUrl || homePageUrl;
+    if (dlLink) {
+      dlLink.href = blobUrl;
+      dlLink.download = job.outputFilename;
+    }
   }
 });
