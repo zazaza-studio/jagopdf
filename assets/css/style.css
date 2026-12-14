@@ -1200,3 +1200,216 @@ header,
   border-bottom: 1px solid rgba(226, 232, 240, 0.9);
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
 }
+
+
+/* Bagian SEO Bawah: Feature Showcase Zig-Zag & Q&A Accordion */
+.seo-showcase-wrap {
+  margin-top: 2.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+
+.seo-split-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2.5rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 2.25rem 2.5rem;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.03);
+}
+
+.seo-split-row.reverse {
+  flex-direction: row-reverse;
+}
+
+.seo-visual-box {
+  flex: 0 0 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #fff1f2 0%, #f8fafc 100%);
+  border: 1px solid #fecdd3;
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+
+.seo-text-box {
+  flex: 1;
+}
+
+.seo-kicker {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #e11d48;
+  background: #fff1f2;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  margin-bottom: 0.65rem;
+}
+
+.seo-text-box h3 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 0.65rem;
+  line-height: 1.35;
+}
+
+.seo-text-box p {
+  font-size: 0.95rem;
+  color: #475569;
+  line-height: 1.7;
+  margin-bottom: 0.9rem;
+}
+
+.seo-check-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.5rem 1rem;
+}
+
+.seo-check-list li {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.seo-check-list li::before {
+  content: "✓";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffe4e6;
+  color: #e11d48;
+  font-size: 0.72rem;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+/* Kartu Pilar Keunggulan */
+.seo-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.seo-pillar-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+
+.seo-pillar-card h4 {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 0.45rem;
+}
+
+.seo-pillar-card p {
+  font-size: 0.88rem;
+  color: #475569;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Q&A Accordion SEO */
+.seo-faq-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 2.25rem 2.5rem;
+}
+
+.seo-faq-box h2 {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 0.4rem;
+}
+
+.seo-faq-sub {
+  font-size: 0.92rem;
+  color: #64748b;
+  margin-bottom: 1.4rem;
+}
+
+.faq-item {
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.faq-item:last-child {
+  border-bottom: none;
+}
+
+.faq-item summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 1.05rem 0;
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  content: "+";
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #e11d48;
+  transition: transform 0.2s ease;
+}
+
+.faq-item[open] summary::after {
+  content: "−";
+}
+
+.faq-item p {
+  padding: 0 0 1.1rem 0;
+  margin: 0;
+  font-size: 0.92rem;
+  color: #475569;
+  line-height: 1.68;
+}
+
+@media (max-width: 860px) {
+  .seo-split-row,
+  .seo-split-row.reverse {
+    flex-direction: column;
+    padding: 1.65rem 1.35rem;
+  }
+  .seo-visual-box {
+    flex: none;
+    width: 100%;
+  }
+  .seo-pillars {
+    grid-template-columns: 1fr;
+  }
+  .seo-faq-box {
+    padding: 1.65rem 1.35rem;
+  }
+}
