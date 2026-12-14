@@ -6,6 +6,16 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://jagopdf.id/en/index.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://jagopdf.id/tools/pdf-ke-word.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://jagopdf.id/tools/gabung-pdf.html</loc>
     <lastmod>2026-12-14</lastmod>
     <priority>0.9</priority>
@@ -21,7 +31,52 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://jagopdf.id/tools/jpg-ke-pdf.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://jagopdf.id/tools/pdf-ke-jpg.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://jagopdf.id/en/tools/pdf-to-word.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://jagopdf.id/en/tools/merge-pdf.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://jagopdf.id/en/tools/split-pdf.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://jagopdf.id/en/tools/compress-pdf.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://jagopdf.id/en/tools/jpg-to-pdf.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://jagopdf.id/en/tools/pdf-to-jpg.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://jagopdf.id/blog/panduan.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jagopdf.id/blog/panduan/cara-convert-pdf-ke-word.html</loc>
     <lastmod>2026-12-14</lastmod>
     <priority>0.7</priority>
   </url>
@@ -31,7 +86,47 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://jagopdf.id/blog/tips-trik/tips-merapikan-pdf-scan.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://jagopdf.id/blog/faq.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jagopdf.id/blog/faq/keamanan-privasi-file.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jagopdf.id/en/blog/guide.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jagopdf.id/en/blog/guide/how-to-convert-pdf-to-word.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jagopdf.id/en/blog/tips-tricks.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jagopdf.id/en/blog/tips-tricks/clean-scanned-pdf-tips.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jagopdf.id/en/blog/faq.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://jagopdf.id/en/blog/faq/file-privacy-security.html</loc>
     <lastmod>2026-12-14</lastmod>
     <priority>0.7</priority>
   </url>
@@ -52,41 +147,6 @@
   </url>
   <url>
     <loc>https://jagopdf.id/info/ketentuan-layanan.html</loc>
-    <lastmod>2026-12-14</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://jagopdf.id/en/index.html</loc>
-    <lastmod>2026-12-14</lastmod>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://jagopdf.id/en/tools/merge-pdf.html</loc>
-    <lastmod>2026-12-14</lastmod>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://jagopdf.id/en/tools/split-pdf.html</loc>
-    <lastmod>2026-12-14</lastmod>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://jagopdf.id/en/tools/compress-pdf.html</loc>
-    <lastmod>2026-12-14</lastmod>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://jagopdf.id/en/blog/guide.html</loc>
-    <lastmod>2026-12-14</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://jagopdf.id/en/blog/tips-tricks.html</loc>
-    <lastmod>2026-12-14</lastmod>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://jagopdf.id/en/blog/faq.html</loc>
     <lastmod>2026-12-14</lastmod>
     <priority>0.7</priority>
   </url>
