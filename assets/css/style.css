@@ -1181,3 +1181,18 @@ header nav,
   margin-left: auto !important;
   margin-right: 1.5rem !important;
 }
+
+
+/* Sticky Menu Navigasi Atas */
+header,
+.topbar,
+.navbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1000 !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
