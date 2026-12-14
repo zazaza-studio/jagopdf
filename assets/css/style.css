@@ -1159,3 +1159,25 @@ html, body {
     margin-right: 0;
   }
 }
+
+
+/* Geser Menu Navigasi Utama ke Kanan di Sebelah Pemilih Bahasa */
+.topbar-inner,
+header .container,
+.navbar-inner {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.topbar-inner .brand,
+header .brand {
+  margin-right: auto !important;
+}
+
+.topbar-inner nav,
+header nav,
+.nav-links {
+  margin-left: auto !important;
+  margin-right: 1.5rem !important;
+}
