@@ -772,3 +772,9 @@ html, body {
   .footerbar { flex-direction: column; gap: 0.65rem; text-align: center; }
   .footer-links { justify-content: center; }
 }
+.selected-item div {
+  max-width: 75%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
