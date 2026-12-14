@@ -3,8 +3,8 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!document.querySelector('link[rel="icon"]')) {
     const link = document.createElement("link");
     link.rel = "icon";
-    link.type = "image/svg+xml";
-    link.href = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#e11d48"/><text x="16" y="22" font-family="Arial,sans-serif" font-weight="900" font-size="16" fill="#ffffff" text-anchor="middle">J</text></svg>');
+    link.type = "image/x-icon";
+    link.href = root + "favicon.ico";
     document.head.appendChild(link);
   }
 
@@ -53,6 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
     headerEl.className = "topbar";
     headerEl.innerHTML = `
       <a href="${homeUrl}" class="brand">
+        <img src="${root}assets/image/logo.png" alt="JagoPDF Logo">
         <div class="brand-wordmark" style="display:inline-flex;gap:0;">Jago<span>PDF</span></div>
         <span class="brand-badge">STUDIO</span>
       </a>
