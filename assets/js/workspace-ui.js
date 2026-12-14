@@ -81,27 +81,48 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("ws-process-btn").addEventListener("click", async () => {
       const btn = document.getElementById("ws-process-btn");
       btn.disabled = true;
-      btn.textContent = isEN ? "Processing..." : "Memproses Dokumen...";
+      btn.textContent = isEN ? "Extracting PDF..." : "Membaca Isi PDF...";
 
-      const primary = selectedFiles[0];
-      const baseName = primary.name.replace(/\.[^.]+$/, "");
-      const extMap = { word: ".docx", merge: "-gabung.pdf", split: "-pisah.pdf", compress: "-kompres.pdf", jpg2pdf: ".pdf", pdf2jpg: ".jpg" };
-      const outName = baseName + (extMap[toolKey] || ".pdf");
+      try {
+        const primary = selectedFiles[0];
+        const baseName = primary.name.replace(/\.[^.]+$/, "");
+        const extMap = { word: ".docx", merge: "-gabung.pdf", split: "-pisah.pdf", compress: "-kompres.pdf", jpg2pdf: ".pdf", pdf2jpg: ".jpg" };
+        const outName = baseName + (extMap[toolKey] || ".pdf");
 
-      await window.JagoStore.save({
-        toolKey,
-        toolTitle: document.querySelector(".work-header h1")?.textContent || "JagoPDF",
-        sourceUrl: window.location.href,
-        files: selectedFiles,
-        outputFilename: outName,
-        outputBlob: primary,
-        editedText: isEN
-          ? `Document preview for: ${primary.name}\n\nYou can review or edit this text directly before continuing to the download page.`
-          : `Pratinjau isi dokumen: ${primary.name}\n\nAnda dapat memeriksa atau mengedit teks hasil pemrosesan di kotak ini sebelum melanjutkan ke halaman download.`,
-        createdAt: Date.now()
-      });
+        let extractedText = "";
+        let outputBlob = primary;
 
-      window.location.href = previewPageUrl;
+        if (toolKey === "word" && window.JagoEngine) {
+          extractedText = await window.JagoEngine.extractPdfToStructuredText(
+            primary,
+            (pct, label) => { btn.textContent = label; },
+            isEN
+          );
+          btn.textContent = isEN ? "Building Word (.docx)..." : "Menyusun File Word (.docx)...";
+          outputBlob = await window.JagoEngine.buildDocxBlob(extractedText, baseName);
+        } else {
+          extractedText = isEN
+            ? `Document ready: ${primary.name}`
+            : `Dokumen siap diproses: ${primary.name}`;
+        }
+
+        await window.JagoStore.save({
+          toolKey,
+          toolTitle: document.querySelector(".work-header h1")?.textContent || "JagoPDF",
+          sourceUrl: window.location.href,
+          files: selectedFiles,
+          outputFilename: outName,
+          outputBlob,
+          editedText: extractedText,
+          createdAt: Date.now()
+        });
+
+        window.location.href = previewPageUrl;
+      } catch (err) {
+        alert((isEN ? "Failed to process file: " : "Gagal memproses file: ") + err.message);
+        btn.disabled = false;
+        btn.textContent = isEN ? "Process Now →" : "Proses Sekarang →";
+      }
     });
   }
 
@@ -123,9 +144,23 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("pv-back-btn").href = job.sourceUrl || homePageUrl;
 
     document.getElementById("pv-to-download-btn").addEventListener("click", async () => {
-      job.editedText = editorEl.innerText;
-      await window.JagoStore.save(job);
-      window.location.href = downloadPageUrl;
+      const btn = document.getElementById("pv-to-download-btn");
+      btn.disabled = true;
+      btn.textContent = isEN ? "Saving Word File..." : "Menyimpan File Word...";
+
+      try {
+        job.editedText = editorEl.innerText;
+        if (job.toolKey === "word" && window.JagoEngine) {
+          const baseTitle = job.outputFilename.replace(/\.docx$/i, "");
+          job.outputBlob = await window.JagoEngine.buildDocxBlob(job.editedText, baseTitle);
+        }
+        await window.JagoStore.save(job);
+        window.location.href = downloadPageUrl;
+      } catch (err) {
+        alert((isEN ? "Error saving document: " : "Gagal menyimpan dokumen: ") + err.message);
+        btn.disabled = false;
+        btn.textContent = isEN ? "Save & Continue to Download →" : "Simpan & Lanjut ke Download →";
+      }
     });
   }
 
