@@ -87,17 +87,20 @@ document.addEventListener("DOMContentLoaded", async () => {
         const extMap = { word: ".docx", merge: "-gabung.pdf", split: "-pisah.pdf", compress: "-kompres.pdf", jpg2pdf: ".pdf", pdf2jpg: ".jpg" };
         const outName = baseName + (extMap[toolKey] || ".pdf");
 
-        let pagesData = [];
+        let pagesPreview = [];
         let outputBlob = primary;
 
         if (toolKey === "word" && window.JagoEngine) {
-          pagesData = await window.JagoEngine.renderPdfPagesHighRes(
-            primary,
-            (pct, label) => { btn.textContent = label; },
-            isEN
-          );
-          btn.textContent = isEN ? "Building Word (.docx)..." : "Menyusun File Word (.docx)...";
-          outputBlob = await window.JagoEngine.buildLayoutDocxBlob(pagesData, "", baseName);
+          const [docxBlob, previewImgs] = await Promise.all([
+            window.JagoEngine.convertPdfToWordCloudConvert(
+              primary,
+              (pct, label) => { btn.textContent = label; },
+              isEN
+            ),
+            window.JagoEngine.renderPreviewImages(primary)
+          ]);
+          outputBlob = docxBlob;
+          pagesPreview = previewImgs;
         }
 
         await window.JagoStore.save({
@@ -107,21 +110,24 @@ document.addEventListener("DOMContentLoaded", async () => {
           files: selectedFiles,
           outputFilename: outName,
           outputBlob,
-          pagesPreview: pagesData.map((p) => p.dataUrl),
-          extraNote: "",
+          pagesPreview,
           createdAt: Date.now()
         });
 
         window.location.href = previewPageUrl;
       } catch (err) {
-        window.JagoNotify(isEN ? "Processing Failed" : "Gagal Memproses File", err.message);
+        if (window.JagoNotify) {
+          window.JagoNotify(isEN ? "Processing Failed" : "Gagal Memproses File", err.message);
+        } else {
+          alert(err.message);
+        }
         btn.disabled = false;
         btn.textContent = isEN ? "Process Now" : "Proses Sekarang";
       }
     });
   }
 
-  // HALAMAN 2: PRATINJAU VISUAL LEMBAR DOKUMEN & CATATAN OPSIONAL
+  // HALAMAN 2: PRATINJAU VISUAL LEMBAR DOKUMEN
   if (pageRole === "preview") {
     const job = await window.JagoStore.load();
     if (!job) {
@@ -142,25 +148,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       `).join("");
     }
 
-    const noteEl = document.getElementById("pv-extra-note");
-    if (noteEl && job.extraNote) noteEl.value = job.extraNote;
-
     document.getElementById("pv-to-download-btn").addEventListener("click", async () => {
       const btn = document.getElementById("pv-to-download-btn");
       btn.disabled = true;
-      btn.textContent = isEN ? "Saving Word File..." : "Menyimpan File Word...";
-
-      try {
-        const extraNote = noteEl ? noteEl.value : "";
-        // Pertahankan file .docx asli hasil konversi CloudConvert secara utuh
-        job.extraNote = extraNote;
-        await window.JagoStore.save(job);
-        window.location.href = downloadPageUrl;
-      } catch (err) {
-        window.JagoNotify(isEN ? "Save Failed" : "Gagal Menyimpan Dokumen", err.message);
-        btn.disabled = false;
-        btn.textContent = isEN ? "Save & Continue to Download" : "Simpan & Lanjut ke Download";
-      }
+      btn.textContent = isEN ? "Preparing Download..." : "Menyiapkan Unduhan...";
+      window.location.href = downloadPageUrl;
     });
   }
 
