@@ -172,24 +172,57 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+
+
 document.addEventListener("DOMContentLoaded", () => {
   if (document.body?.dataset?.type === "home") {
     const heroEl = document.querySelector(".hero, .hero-card, .hero-banner, main > section:first-of-type, main > div:nth-of-type(2)");
-    if (heroEl && !heroEl.querySelector(".hero-radar")) {
-      const innerHTML = heroEl.innerHTML;
-      heroEl.classList.add("hero-split");
-      heroEl.innerHTML = `
-        <div class="hero-copy">${innerHTML}</div>
-        <div class="hero-radar" aria-hidden="true">
-          <div class="radar-ring-outer">
-            <span class="orbit-badge orbit-pdf">PDF</span>
-            <span class="orbit-badge orbit-doc">DOCX</span>
-            <span class="orbit-badge orbit-jpg">JPG</span>
-          </div>
-          <div class="radar-ring-inner"></div>
-          <div class="radar-core">JAGO</div>
+    if (heroEl && !heroEl.querySelector(".hero-radar-bg")) {
+      heroEl.classList.add("hero-has-radar");
+      const radarDiv = document.createElement("div");
+      radarDiv.className = "hero-radar-bg";
+      radarDiv.setAttribute("aria-hidden", "true");
+      radarDiv.innerHTML = `
+        <div class="radar-ring-outer">
+          <span class="orbit-badge orbit-pdf">PDF</span>
+          <span class="orbit-badge orbit-doc">DOCX</span>
+          <span class="orbit-badge orbit-jpg">JPG</span>
         </div>
+        <div class="radar-ring-inner"></div>
+        <div class="radar-core">JAGO</div>
       `;
+      heroEl.appendChild(radarDiv);
+    }
+
+    // Aktifkan tombol filter kategori (Semua Alat, Konversi, Kelola PDF, Optimasi)
+    const filterBtns = Array.from(document.querySelectorAll(".filter-btn, .tab-btn, .hero button, .filter-tabs button"));
+    const toolCards = Array.from(document.querySelectorAll(".tool-card, .tools-grid a, .grid a"));
+
+    if (filterBtns.length && toolCards.length) {
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+
+          const label = (btn.dataset.filter || btn.textContent || "").trim().toLowerCase();
+          const isAll = label.includes("semua") || label.includes("all");
+
+          toolCards.forEach((card) => {
+            if (isAll) {
+              card.style.display = "";
+              return;
+            }
+            const cardCat = (card.dataset.category || card.querySelector(".badge, .tag, span")?.textContent || "").trim().toLowerCase();
+            const match =
+              (label.includes("konversi") || label.includes("convert")) ? (cardCat.includes("konversi") || cardCat.includes("convert")) :
+              (label.includes("kelola") || label.includes("manage")) ? (cardCat.includes("kelola") || cardCat.includes("manage")) :
+              (label.includes("optimasi") || label.includes("optimize")) ? (cardCat.includes("optimasi") || cardCat.includes("optimize")) :
+              cardCat.includes(label);
+
+            card.style.display = match ? "" : "none";
+          });
+        });
+      });
     }
   }
 });

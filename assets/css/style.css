@@ -1046,3 +1046,92 @@ html, body {
 
 @keyframes jagoFadeIn { to { opacity: 1; } }
 @keyframes jagoPopIn { to { transform: scale(1); } }
+
+/* Radar Orbit Merah sebagai Background Hero */
+.hero-has-radar {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-has-radar > *:not(.hero-radar-bg) {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-radar-bg {
+  position: absolute;
+  right: 7%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 275px;
+  height: 275px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.radar-ring-outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px dashed rgba(225, 29, 72, 0.34);
+  animation: radarSpinCW 22s linear infinite;
+}
+
+.radar-ring-inner {
+  position: absolute;
+  inset: 44px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(225, 29, 72, 0.24);
+  animation: radarSpinCCW 14s linear infinite;
+}
+
+.radar-core {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e11d48, #be123c);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 14px rgba(225, 29, 72, 0.11), 0 12px 28px rgba(225, 29, 72, 0.28);
+  animation: radarPulse 2.6s ease-in-out infinite;
+}
+
+.orbit-badge {
+  position: absolute;
+  padding: 0.32rem 0.68rem;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #fecdd3;
+  color: #e11d48;
+  font-size: 0.74rem;
+  font-weight: 800;
+  box-shadow: 0 6px 14px rgba(225, 29, 72, 0.15);
+  animation: radarSpinCCW 22s linear infinite;
+}
+
+.orbit-pdf { top: -13px; left: 50%; transform: translateX(-50%); }
+.orbit-doc { bottom: 22px; left: -12px; }
+.orbit-jpg { bottom: 22px; right: -12px; }
+
+@keyframes radarSpinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes radarSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+@keyframes radarPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+
+@media (max-width: 860px) {
+  .hero-radar-bg {
+    right: 50%;
+    transform: translate(50%, -50%);
+    width: 230px;
+    height: 230px;
+    opacity: 0.45;
+  }
+}
